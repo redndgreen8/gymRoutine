@@ -2144,8 +2144,30 @@ button {
 .workspace-header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   margin-bottom: 0.35rem;
+}
+
+.workspace-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.workspace-del-btn {
+  background: none;
+  border: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: color var(--duration-fast), background var(--duration-fast);
+}
+
+.workspace-del-btn:hover {
+  color: #E74C3C;
+  background: rgba(231, 76, 60, 0.1);
 }
 
 .workspace-name {

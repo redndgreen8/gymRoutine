@@ -202,6 +202,8 @@ export function MainApp({ user }) {
   const [gifMap,      setGifMap]      = useState(null);
   const [activeGif,   setActiveGif]   = useState(null);
   const [showSummary, setShowSummary] = useState(null);
+  const [profile, setProfile] = useState(() => { try { return JSON.parse(localStorage.getItem("lifts_profile")) || {weight:"", height:"", age:""}; } catch { return {weight:"", height:"", age:""}; } });
+  useEffect(() => { localStorage.setItem("lifts_profile", JSON.stringify(profile)); }, [profile]);
   const [fillerCardioMin, setFillerCardioMin] = useStorage("gt5_filler_cardio", {}); // {"YYYY-Wn__dayId": mins}
 
   useEffect(() => {
@@ -300,11 +302,8 @@ export function MainApp({ user }) {
   // Phase is "new week" when no phase has been set for the current ISO week
   const phaseIsNewWeek = (wk.phaseWeek || 0) !== currentISOWeek;
 
-  // Active day set — 3day (PPL only) or 5day, with fallback for legacy workspaces
-  const DAYS = (() => {
-    if (wk.splitType === "3day") return wk.days3 || wk.days.filter(d => ["mon","wed","fri"].includes(d.id));
-    return wk.days5 || wk.days;
-  })();
+  // Active day set
+  const DAYS = wk.days5 || wk.days || [];
 
   const PC = phase.color;
 
@@ -1158,19 +1157,27 @@ export function MainApp({ user }) {
             <div className="regime-phase-desc">{phase.description}</div>
           </div>
 
-          {/* WEEKLY SPLIT */}
-          <div className="section-label" style={{marginTop:"1.1rem"}}>WEEKLY SPLIT</div>
-          <div className="split-toggle-row">
-            {[["5day","5 DAY · PPL + Cardio"],["3day","3 DAY · PPL Only"]].map(([key,label])=>(
-              <button
-                key={key}
-                className={`split-btn ${(wk.splitType||"5day")===key?"active":""}`}
-                onClick={()=>{
-                  setWorkspaces(prev=>prev.map(w=>w.id===wk.id?{...w,splitType:key}:w));
-                  showToast(`Switched to ${label}`);
-                }}
-              >{label}</button>
-            ))}
+          {/* PROFILE */}
+          <div className="section-label" style={{marginTop:"1.1rem", display:"flex", justifyContent:"space-between", alignItems:"center"}}>
+            <span>PROFILE (FOR RECOVERY ADVICE)</span>
+            <div style={{display:"flex", gap:"4px", background:"var(--surface)", padding:"2px", borderRadius:"6px"}}>
+              <button onClick={() => setProfile({...profile, unit:"metric"})} style={{background: (profile.unit || "metric") === "metric" ? "var(--border)" : "transparent", color:"var(--text-primary)", border:"none", borderRadius:"4px", padding:"2px 6px", fontSize:"0.7rem", cursor:"pointer"}}>Metric</button>
+              <button onClick={() => setProfile({...profile, unit:"imperial"})} style={{background: profile.unit === "imperial" ? "var(--border)" : "transparent", color:"var(--text-primary)", border:"none", borderRadius:"4px", padding:"2px 6px", fontSize:"0.7rem", cursor:"pointer"}}>Imperial</button>
+            </div>
+          </div>
+          <div className="settings-card" style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:"0.5rem",marginBottom:"0.5rem",padding:"0.8rem"}}>
+            <div>
+              <div className="settings-label" style={{fontSize:"0.75rem",marginBottom:"4px"}}>Weight ({(profile.unit||"metric")==="metric"?"kg":"lbs"})</div>
+              <input type="number" inputMode="decimal" style={{width:"100%",background:"transparent",border:"1px solid var(--border)",color:"var(--text-primary)",padding:"0.4rem",borderRadius:"6px",boxSizing:"border-box"}} value={profile.weight} onChange={e=>setProfile({...profile,weight:e.target.value})} placeholder={(profile.unit||"metric")==="metric"?"e.g. 80":"e.g. 175"}/>
+            </div>
+            <div>
+              <div className="settings-label" style={{fontSize:"0.75rem",marginBottom:"4px"}}>Height ({(profile.unit||"metric")==="metric"?"cm":"in"})</div>
+              <input type="number" inputMode="decimal" style={{width:"100%",background:"transparent",border:"1px solid var(--border)",color:"var(--text-primary)",padding:"0.4rem",borderRadius:"6px",boxSizing:"border-box"}} value={profile.height} onChange={e=>setProfile({...profile,height:e.target.value})} placeholder={(profile.unit||"metric")==="metric"?"e.g. 180":"e.g. 70"}/>
+            </div>
+            <div>
+              <div className="settings-label" style={{fontSize:"0.75rem",marginBottom:"4px"}}>Age</div>
+              <input type="number" inputMode="decimal" style={{width:"100%",background:"transparent",border:"1px solid var(--border)",color:"var(--text-primary)",padding:"0.4rem",borderRadius:"6px",boxSizing:"border-box"}} value={profile.age} onChange={e=>setProfile({...profile,age:e.target.value})} placeholder="e.g. 30"/>
+            </div>
           </div>
 
           <div className="section-label" style={{marginTop:"1.1rem"}}>APP SETTINGS</div>
@@ -1208,9 +1215,42 @@ export function MainApp({ user }) {
           {workspaces.map(w => (
             <div key={w.id} className={`workspace-card ${w.id===activeWkId?"active":""}`} onClick={()=>setActiveWkId(w.id)}>
               {w.id===activeWkId && <div className="workspace-accent"/>}
-              <div className="workspace-header">
-                <span className={`workspace-name ${w.id===activeWkId?"active":"inactive"}`}>{w.name}</span>
-                {w.id===activeWkId && <span className="active-badge">ACTIVE</span>}
+              <div className="workspace-header" style={{ alignItems: 'center' }}>
+                <span 
+                  className={`workspace-name ${w.id===activeWkId?"active":"inactive"}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const newName = window.prompt("Rename cycle:", w.name);
+                    if (newName && newName.trim() !== "") {
+                      setWorkspaces(prev => prev.map(wk => wk.id === w.id ? {...wk, name: newName.trim()} : wk));
+                    }
+                  }}
+                  title="Click to rename"
+                  style={{ cursor: "pointer" }}
+                >
+                  {w.name}
+                </span>
+                <div className="workspace-actions">
+                  {w.id===activeWkId && <span className="active-badge">ACTIVE</span>}
+                  {workspaces.length > 1 && (
+                    <button 
+                      className="workspace-del-btn" 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (window.confirm(`Are you sure you want to delete "${w.name}"?`)) {
+                          setWorkspaces(prev => prev.filter(wk => wk.id !== w.id));
+                          if (activeWkId === w.id) {
+                            setActiveWkId(workspaces.find(wk => wk.id !== w.id).id);
+                          }
+                          showToast("Cycle deleted");
+                        }
+                      }}
+                      title="Delete cycle"
+                    >
+                      🗑️
+                    </button>
+                  )}
+                </div>
               </div>
               <div className="workspace-desc">{w.description}</div>
               <div className="workspace-tags">
@@ -1223,20 +1263,24 @@ export function MainApp({ user }) {
           <div className="library-actions">
             <button className="library-action-btn" onClick={()=>{
               const clone = JSON.parse(JSON.stringify(wk));
+              const name = window.prompt("Enter name for duplicated cycle:", clone.name + " (Copy)");
+              if (!name) return;
               clone.id = "wk_" + Date.now();
-              clone.name = clone.name + " (Copy)";
+              clone.name = name;
               setWorkspaces(prev => [...prev, clone]);
               setActiveWkId(clone.id);
               showToast("Workspace duplicated");
             }}>⎘ CLONE</button>
             <button className="library-action-btn" onClick={()=>{
+              const name = window.prompt("Enter a name for the new cycle:", "New 8-Week Cycle");
+              if (!name) return;
               const fresh = JSON.parse(JSON.stringify(DEFAULT_WORKSPACE));
               fresh.id = "wk_" + Date.now();
-              fresh.name = "New 8-Week Cycle";
+              fresh.name = name;
               fresh.anchorWeek = getISOWeek();
               setWorkspaces(prev => [...prev, fresh]);
               setActiveWkId(fresh.id);
-              showToast("New 8-Week Cycle started!");
+              showToast("New cycle started!");
             }}>🔄 NEW CYCLE</button>
             <button className="library-action-btn import" onClick={()=>setShowImport(true)}>+ IMPORT</button>
             <button className="library-action-btn export" onClick={()=>{
@@ -1254,23 +1298,38 @@ export function MainApp({ user }) {
 
           {showImport && (
             <div className="import-panel">
-              <div className="import-label">PASTE WORKSPACE JSON</div>
-              <textarea className="import-textarea" placeholder='{"id": "custom", "name": "...", "days": []}' value={importText} onChange={e=>setImportText(e.target.value)} rows={4}/>
+              <div className="import-label">PASTE WORKSPACE OR BACKUP JSON</div>
+              <textarea className="import-textarea" placeholder='{"id": "...", "days": []} or full backup JSON' value={importText} onChange={e=>setImportText(e.target.value)} rows={4}/>
               {importError && <div className="import-error">{importError}</div>}
               <div className="import-actions">
                 <button className="import-cancel-btn" onClick={()=>{setShowImport(false);setImportError("");setImportText("");}}>CANCEL</button>
-                <button className="import-confirm-btn" onClick={()=>{
+                <button className="import-confirm-btn" onClick={async ()=>{
                   try {
-                    const parsed = JSON.parse(importText);
-                    if(!parsed.id || !parsed.days) throw new Error("Invalid workspace format");
-                    setWorkspaces(prev => [...prev, parsed]);
-                    setActiveWkId(parsed.id);
+                    let textToParse = importText;
+                    if (importText.trim() === "TEST") {
+                      const res = await fetch("/simulated_backup.json");
+                      textToParse = await res.text();
+                    }
+                    const parsed = JSON.parse(textToParse);
+                    if (parsed.workspaces && parsed.logs) {
+                      setWorkspaces(parsed.workspaces);
+                      if (parsed.workspaces.length > 0) setActiveWkId(parsed.workspaces[0].id);
+                      setLogs(parsed.logs || {});
+                      setPrs(parsed.prs || {});
+                      setNotes(parsed.notes || {});
+                      showToast("Full backup restored!");
+                    } else if (parsed.id && parsed.days) {
+                      setWorkspaces(prev => [...prev, parsed]);
+                      setActiveWkId(parsed.id);
+                      showToast("Workspace imported!");
+                    } else {
+                      throw new Error("Invalid format");
+                    }
                     setShowImport(false);
                     setImportText("");
                     setImportError("");
-                    showToast("Workspace imported!");
                   } catch(e) {
-                    setImportError("Invalid JSON format. Check for missing quotes or brackets.");
+                    setImportError("Error: " + e.message);
                   }
                 }}>IMPORT</button>
               </div>
@@ -1292,17 +1351,60 @@ export function MainApp({ user }) {
           </div>
           {(()=>{
             const nd = NUTRITION_DATA[phase.id];
+            
+            // Compute baseline metrics
+            let maintenance = null, targetProtein = null, targetWater = null;
+            let deficitStr = nd.deficit, trainingDaysStr = nd.trainingDays;
+
+            if (profile.weight && profile.height && profile.age) {
+              let w = parseFloat(profile.weight);
+              let h = parseFloat(profile.height);
+              const a = parseFloat(profile.age);
+              const u = profile.unit || "metric";
+              
+              if (u === "imperial") {
+                w = w * 0.453592; // lbs to kg
+                h = h * 2.54;     // in to cm
+              }
+              const bmr = (10 * w) + (6.25 * h) - (5 * a) + 5;
+              maintenance = Math.round(bmr * 1.55);
+              targetProtein = Math.round(w * 2.2);
+              targetWater = Math.round(w * 35 / 1000 * 10) / 10;
+              
+              // Adjust strings based on phase
+              if (phase.id === "hyp") {
+                deficitStr += `  → Target: ~${maintenance + 150} kcal`;
+              } else if (phase.id === "hit") {
+                deficitStr += `  → Target: ~${maintenance - 450} kcal`;
+              } else {
+                deficitStr += `  → Target: ~${maintenance} kcal`;
+              }
+              
+              trainingDaysStr += `  → Protein Target: ${targetProtein}g/day`;
+            }
+
             return(
               <div className="nutrition-card" style={{background:`${nd.color}0a`,border:`1px solid ${nd.color}33`}}>
                 <div style={{position:"absolute",top:0,left:0,right:0,height:"3px",background:`linear-gradient(90deg,${nd.color},transparent)`}}/>
                 <div className="nutrition-title" style={{color:nd.color}}>{nd.phase}</div>
                 <div style={{display:"grid",gap:"0.45rem"}}>
-                  {[["DEFICIT",nd.deficit],["TRAINING DAYS",nd.trainingDays],[`PRE (${sessionTime.toUpperCase()})`,nd.preWorkout[sessionTime]],["POST",nd.postWorkout]].map(([l,v])=>(
+                  {[
+                    ["DEFICIT", deficitStr],
+                    ["TRAINING DAYS", trainingDaysStr],
+                    [`PRE (${sessionTime.toUpperCase()})`, nd.preWorkout[sessionTime]],
+                    ["POST", nd.postWorkout]
+                  ].map(([l,v])=>(
                     <div key={l} className="nutrition-item">
                       <div className="nutrition-item-label" style={{color:`${nd.color}88`}}>{l}</div>
                       <div className="nutrition-item-value">{v}</div>
                     </div>
                   ))}
+                  {targetWater && (
+                    <div className="nutrition-item" style={{background: "rgba(255,255,255,0.03)", marginTop: "0.2rem"}}>
+                      <div className="nutrition-item-label" style={{color:`${nd.color}88`}}>HYDRATION BASELINE</div>
+                      <div className="nutrition-item-value" style={{fontSize:"0.85rem", marginTop:"6px"}}>💧 {targetWater}L / day</div>
+                    </div>
+                  )}
                 </div>
               </div>
             );

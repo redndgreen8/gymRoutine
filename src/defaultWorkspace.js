@@ -313,7 +313,7 @@ export const DEFAULT_DAYS = [
       {name:"Flyes Machine", ref:"70/20db", sets:3},
     ]
   },
-  { id:"tue", name:"TUE", label:"Filler / Cardio", type:"filler", muscles:["cardio","mobility"],
+  { id:"tue", name:"TUE (Opt)", label:"Filler / Cardio (Optional)", type:"filler", muscles:["cardio","mobility"],
     exercises:[
       {name:"Swimming", ref:"20–40 min",sets:1},
       {name:"Stair Master", ref:"20–30 min",sets:1},
@@ -335,7 +335,7 @@ export const DEFAULT_DAYS = [
       {name:"Shrug Machine", ref:"—", sets:3},
     ]
   },
-  { id:"thu", name:"THU", label:"Filler / Cardio", type:"filler", muscles:["cardio","posterior chain"],
+  { id:"thu", name:"THU (Opt)", label:"Filler / Cardio (Optional)", type:"filler", muscles:["cardio","posterior chain"],
     exercises:[
       {name:"Swimming", ref:"20–40 min",sets:1},
       {name:"Stair Master", ref:"20–30 min",sets:1},
@@ -359,53 +359,15 @@ export const DEFAULT_DAYS = [
   },
 ];
 
-export const DEFAULT_DAYS_3DAY = [
-  { id:"mon", name:"MON", label:"Push", type:"intense", muscles:["chest","shoulders","triceps"],
-    exercises:[
-      {name:"Bench Press",       ref:"105/125lbs", sets:4},
-      {name:"Incline Bench Press",ref:"65/30db",   sets:3},
-      {name:"Shoulder Press",    ref:"55/20db",    sets:3},
-      {name:"Triceps Pushdown",  ref:"27.5–42.5",  sets:3},
-      {name:"Dip Machine",       ref:"45lbs",      sets:3},
-      {name:"Flyes Machine",     ref:"70/20db",    sets:3},
-    ]
-  },
-  { id:"wed", name:"WED", label:"Pull", type:"intense", muscles:["back","biceps","rear delts"],
-    exercises:[
-      {name:"Deadlift",       ref:"185lbs",    sets:3},
-      {name:"Lat Pulldown",   ref:"70/85/100", sets:3},
-      {name:"Barbell Row",    ref:"35/42.5",   sets:3},
-      {name:"High Row Machine",ref:"70/85",    sets:3},
-      {name:"Front Pull Down",ref:"60lbs",     sets:3},
-      {name:"EZ Bar Curl",    ref:"40/50/60",  sets:3},
-      {name:"Hammer Curl",    ref:"22/25",     sets:2},
-      {name:"Shrug Machine",  ref:"—",         sets:3},
-    ]
-  },
-  { id:"fri", name:"FRI", label:"Legs", type:"intense", muscles:["quads","hamstrings","glutes","calves"],
-    exercises:[
-      {name:"Squat",             ref:"135/145", sets:4},
-      {name:"Romanian Deadlift", ref:"135/145", sets:3},
-      {name:"Hack Squat",        ref:"50/70",   sets:3},
-      {name:"Leg Extension",     ref:"50lbs",   sets:3},
-      {name:"Leg Curl",          ref:"80lbs",   sets:3},
-      {name:"Hip Adductor",      ref:"150",     sets:2},
-      {name:"Hip Abductor",      ref:"160",     sets:2},
-      {name:"Calf Raise",        ref:"50/55",   sets:4},
-    ]
-  },
-];
+
 
 export const DEFAULT_WORKSPACE = {
   id: "default_ppl",
   name: "Push / Pull / Legs",
   description: "PPL split — manual phase control each week",
-  days5: DEFAULT_DAYS,
-  days3: DEFAULT_DAYS_3DAY,
   // legacy field kept so old stored workspaces don't break
   days: DEFAULT_DAYS,
   phases: PHASES,
-  splitType:      "5day",
   currentPhaseId: "hyp",
   // phaseWeek: 0 means "never set" — forces the phase selector on first open
   phaseWeek:      0,
