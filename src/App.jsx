@@ -6,7 +6,8 @@ import {
   DEFAULT_WORKSPACE, JOINT_WORK, DAY_JOINTS, NUTRITION_DATA, 
   NUTRITION_RULES, STRETCH_DYNAMIC_WARMUP, STRETCH_POST_SESSION, 
   STRETCH_FILLER, STRETCH_EVENING, STRETCH_PHASE_MATRIX, 
-  POWER_SUBS, POWER_COMPLEXES, HIIT_CIRCUITS, MUSCLE_SUGGESTIONS, LA_ZONES 
+  POWER_SUBS, POWER_COMPLEXES, HIIT_CIRCUITS, MUSCLE_SUGGESTIONS, LA_ZONES,
+  PHASE_THEMES
 } from "./defaultWorkspace";
 
 // ─── SVG ICONS ────────────────────────────────────────────────────────────────
@@ -178,6 +179,7 @@ export function MainApp({ user }) {
   const [sessionTime, setSessionTime] = useStorage("gt5_session_time", "evening");
   const [voiceCoaching, setVoiceCoaching] = useStorage("gt5_voice", false);
   const [darkMode, setDarkMode] = useStorage("gt5_dark_mode", true);
+  const [phaseTheme, setPhaseTheme] = useStorage("gt5_phase_theme", "heatmap");
 
   const [view,        setView]        = useState("log");
   const [activeDay,   setActiveDay]   = useState(()=>{ const t=getTodayId(); return DEFAULT_WORKSPACE.days.find(d=>d.id===t)?.id||"mon"; });
@@ -219,12 +221,13 @@ export function MainApp({ user }) {
         gt5_session_time: sessionTime,
         gt5_voice: voiceCoaching,
         gt5_dark_mode: darkMode,
+        gt5_phase_theme: phaseTheme,
         gt5_filler_cardio: fillerCardioMin
       };
       setDoc(doc(db, "users", user.uid), data).catch(console.error);
     }, 3000);
     return () => clearTimeout(timeout);
-  }, [user, workspaces, activeWkId, logs, customs, prs, notes, sessionTime, voiceCoaching, darkMode, fillerCardioMin]);
+  }, [user, workspaces, activeWkId, logs, customs, prs, notes, sessionTime, voiceCoaching, darkMode, phaseTheme, fillerCardioMin]);
 
   useEffect(() => {
     async function loadGifs() {
@@ -305,7 +308,8 @@ export function MainApp({ user }) {
   // Active day set
   const DAYS = wk.days5 || wk.days || [];
 
-  const PC = phase.color;
+  const themeColors = PHASE_THEMES[phaseTheme]?.colors || PHASE_THEMES.heatmap.colors;
+  const PC = themeColors[phase.id] || phase.color;
 
   const isRest = phase.id === "rst";
   const isPeak = phase.id === "peak";
@@ -552,7 +556,10 @@ export function MainApp({ user }) {
       <div className="header">
         <div className="header-row">
           <div className="header-brand">
-            <span className="header-title">PumpIt</span>
+            <span className="header-title">
+              <span style={{ color: "#39FF14" }}>Pump</span>
+              <span style={{ color: "#FF003C" }}>It</span>
+            </span>
             <span className="header-version">v5</span>
           </div>
           <div className="header-controls">
@@ -1197,6 +1204,23 @@ export function MainApp({ user }) {
                 <span className={`theme-toggle-thumb ${darkMode ? "dark" : "light"}`} />
               </span>
             </button>
+          </div>
+          <div className="settings-card" style={{marginBottom:"0.5rem", flexDirection:"column", alignItems:"flex-start", gap:"0.8rem"}}>
+            <div>
+              <div className="settings-label">Phase Colors</div>
+              <div className="settings-desc">Choose the color palette for your training phases</div>
+            </div>
+            <div className="theme-selector-pills">
+              {Object.keys(PHASE_THEMES).map(themeKey => (
+                <button 
+                  key={themeKey}
+                  className={`theme-pill ${phaseTheme === themeKey ? "active" : ""}`}
+                  onClick={() => setPhaseTheme(themeKey)}
+                >
+                  {PHASE_THEMES[themeKey].label}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="settings-card">
             <div>

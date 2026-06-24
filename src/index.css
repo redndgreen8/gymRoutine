@@ -3822,3 +3822,32 @@ button {
   background: var(--bg-card);
   box-shadow: 0 2px 12px rgba(0,0,0,0.12);
 }
+
+/* ─── PHASE THEME SELECTOR ────────────────────────────────────────────────────── */
+.theme-selector-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
+}
+.theme-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.theme-pill:hover {
+  border-color: var(--phase-color-40);
+  color: var(--text-primary);
+}
+.theme-pill.active {
+  background: var(--phase-color-20);
+  border-color: var(--phase-color);
+  color: var(--phase-color);
+  box-shadow: 0 0 10px var(--phase-color-12);
+}

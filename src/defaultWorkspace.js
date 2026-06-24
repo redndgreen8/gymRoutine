@@ -9,6 +9,24 @@ export const PHASES = [
   { id:"peak", weeks:"PEAK", cycleWeeks:[7],   name:"PEAK / TEST",    short:"PEAK", color:"#F1C40F", repRange:"1–3RM", sets:"3 sessions",rest:"5–6 min", restSecs:360, intensity:"Near-max — PR attempts", repsHint:"×1–3",cue:"Fresh body from full rest. Hit heavy singles. These numbers reset your next cycle.", description:"3 sessions only (Mon/Wed/Fri). One primary lift per session. PR attempts.", icon:"🏆" },
 ];
 
+export const PHASE_THEMES = {
+  heatmap: {
+    id: "heatmap",
+    label: "Heatmap (Modern)",
+    colors: { hyp:"#00E676", str:"#FFD600", pwr:"#FF6D00", hit:"#D500F9", rst:"#00B0FF", peak:"#FF003C" }
+  },
+  oldschool: {
+    id: "oldschool",
+    label: "Old School Iron",
+    colors: { hyp:"#4B5320", str:"#D2691E", pwr:"#B22222", hit:"#708090", rst:"#121212", peak:"#8B0000" }
+  },
+  cyberpunk: {
+    id: "cyberpunk",
+    label: "Cyberpunk",
+    colors: { hyp:"#39FF14", str:"#00FFFF", pwr:"#FF00FF", hit:"#CCFF00", rst:"#4B0082", peak:"#FF073A" }
+  }
+};
+
 export const PEAK_SESSIONS = {
   mon: { primaryLift:"Bench Press", goal:"Work to heavy single or 3RM", warmupSets:["bar×10","95×5","115×3","135×2","145×1"], ref:"PR attempt" },
   wed: { primaryLift:"Deadlift", goal:"Work to heavy single or 3RM", warmupSets:["135×5","185×3","205×2","225×1"], ref:"PR attempt" },
