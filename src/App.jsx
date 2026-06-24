@@ -1,4 +1,7 @@
 import { useState, useEffect, useRef } from "react";
+import { auth, db, googleProvider } from './firebase';
+import { signInWithPopup, onAuthStateChanged, signOut } from 'firebase/auth';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { 
   DEFAULT_WORKSPACE, JOINT_WORK, DAY_JOINTS, NUTRITION_DATA, 
   NUTRITION_RULES, STRETCH_DYNAMIC_WARMUP, STRETCH_POST_SESSION, 
@@ -163,7 +166,7 @@ function RestTimerRing({ progress }) {
 }
 
 // ─── APP ──────────────────────────────────────────────────────────────────────
-export default function App() {
+export function MainApp({ user }) {
   const [imageFailed, setImageFailed] = useState(false);
   const [workspaces, setWorkspaces] = useStorage("gt5_workspaces_v2", [DEFAULT_WORKSPACE]);
   const [activeWkId, setActiveWkId] = useStorage("gt5_active_wk", DEFAULT_WORKSPACE.id);
@@ -200,6 +203,26 @@ export default function App() {
   const [activeGif,   setActiveGif]   = useState(null);
   const [showSummary, setShowSummary] = useState(null);
   const [fillerCardioMin, setFillerCardioMin] = useStorage("gt5_filler_cardio", {}); // {"YYYY-Wn__dayId": mins}
+
+  useEffect(() => {
+    if (!user) return;
+    const timeout = setTimeout(() => {
+      const data = {
+        gt5_workspaces_v2: workspaces,
+        gt5_active_wk: activeWkId,
+        gt5_logs: logs,
+        gt5_customs: customs,
+        gt5_prs: prs,
+        gt5_notes: notes,
+        gt5_session_time: sessionTime,
+        gt5_voice: voiceCoaching,
+        gt5_dark_mode: darkMode,
+        gt5_filler_cardio: fillerCardioMin
+      };
+      setDoc(doc(db, "users", user.uid), data).catch(console.error);
+    }, 3000);
+    return () => clearTimeout(timeout);
+  }, [user, workspaces, activeWkId, logs, customs, prs, notes, sessionTime, voiceCoaching, darkMode, fillerCardioMin]);
 
   useEffect(() => {
     async function loadGifs() {
@@ -530,7 +553,7 @@ export default function App() {
       <div className="header">
         <div className="header-row">
           <div className="header-brand">
-            <span className="header-title">LIFTS</span>
+            <span className="header-title">PumpIt</span>
             <span className="header-version">v5</span>
           </div>
           <div className="header-controls">
@@ -541,6 +564,11 @@ export default function App() {
               {sessionTime==="morning"?"☀️":"🌙"}
               <span className="time-toggle-label">{sessionTime==="morning"?"AM":"PM"}</span>
             </button>
+            {user ? (
+              <button className="time-toggle-btn" onClick={() => signOut(auth)} style={{background:'#e74c3c22', color:'#e74c3c', marginLeft:'0.5rem', fontWeight:'bold'}}>
+                OUT
+              </button>
+            ) : null}
             <div className="phase-badge" onClick={()=>setShowPhase(!showPhase)}>
               <span className="phase-badge-icon">{phase.icon}</span>
               <span className="phase-badge-text">{phase.short} W{phase.weeks}</span>
@@ -1772,3 +1800,66 @@ function SessionSummary({ data, onClose }) {
     </div>
   );
 }
+
+export default function App() {
+  const [user, setUser] = useState(undefined);
+  const [guestMode, setGuestMode] = useState(false);
+  const [cloudSynced, setCloudSynced] = useState(false);
+
+  useEffect(() => {
+    return onAuthStateChanged(auth, async (u) => {
+      if (u) {
+        try {
+          const snap = await getDoc(doc(db, "users", u.uid));
+          const cloudData = snap.exists() ? snap.data() : {};
+          for (const k of Object.keys(cloudData)) {
+            if (["gt5_logs", "gt5_customs", "gt5_prs", "gt5_notes", "gt5_filler_cardio"].includes(k)) {
+              try {
+                const local = JSON.parse(localStorage.getItem(k) || "{}");
+                const merged = { ...cloudData[k], ...local };
+                localStorage.setItem(k, JSON.stringify(merged));
+              } catch(e) {}
+            } else {
+              if (cloudData[k] !== undefined) {
+                localStorage.setItem(k, JSON.stringify(cloudData[k]));
+              }
+            }
+          }
+        } catch(e) { console.error("Cloud sync error:", e); }
+        setUser(u);
+        setCloudSynced(true);
+      } else {
+        setUser(null);
+      }
+    });
+  }, []);
+
+  if (user === undefined) {
+    return <div className="app-shell" style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',color:'white',background:'black'}}>Loading...</div>;
+  }
+
+  if (!user && !guestMode) {
+    return (
+      <div className="app-shell" style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',background:'black',padding:'1rem'}}>
+         <div style={{textAlign:'center', background:'#111', padding:'3rem 2rem', borderRadius:'20px', border:'1px solid #333', width:'100%', maxWidth:'400px'}}>
+            <h1 style={{color:'white', fontSize:'2.5rem', marginBottom:'1rem', letterSpacing:'4px'}}>PumpIt</h1>
+            <p style={{color:'#888', marginBottom:'2.5rem', lineHeight:'1.5'}}>Your workouts, synced everywhere.<br/>Login to persist your PRs across devices.</p>
+            <button onClick={() => signInWithPopup(auth, googleProvider)} style={{display:'flex', alignItems:'center', justifyContent:'center', width:'100%', padding:'1rem', fontSize:'1.1rem', fontWeight:'bold', background:'white', color:'black', border:'none', borderRadius:'10px', marginBottom:'1rem', cursor:'pointer'}}>
+              <svg viewBox="0 0 24 24" width="24" height="24" style={{marginRight:'10px'}}><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/><path fill="none" d="M1 1h22v22H1z"/></svg>
+              Login with Google
+            </button>
+            <button onClick={() => setGuestMode(true)} style={{display:'block', width:'100%', padding:'1rem', fontSize:'1.1rem', fontWeight:'bold', background:'transparent', color:'#888', border:'1px solid #444', borderRadius:'10px', cursor:'pointer'}}>
+              Continue as Guest
+            </button>
+         </div>
+      </div>
+    );
+  }
+
+  if (user && !cloudSynced) {
+    return <div className="app-shell" style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',color:'white',background:'black'}}>Syncing Cloud Data...</div>;
+  }
+
+  return <MainApp user={user} />;
+}
+
