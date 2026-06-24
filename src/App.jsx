@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import { auth, db, googleProvider } from './firebase';
 import { signInWithPopup, onAuthStateChanged, signOut } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
@@ -40,6 +41,11 @@ const NavIcons = {
 };
 
 // ─── UTILS ────────────────────────────────────────────────────────────────────
+export function transitionHelper(updateFn) {
+  if (!document.startViewTransition) { updateFn(); }
+  else { document.startViewTransition(() => { flushSync(() => { updateFn(); }); }); }
+}
+
 function getISOWeek(date = new Date()) {
   const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
   d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
@@ -389,7 +395,7 @@ export function MainApp({ user }) {
 
   useEffect(() => {
     if (DAYS.length > 0 && !DAYS.some(d => d.id === activeDay)) {
-      setActiveDay(DAYS[0].id);
+      transitionHelper(() => setActiveDay(DAYS[0].id));
     }
   }, [DAYS, activeDay]);
 
@@ -635,7 +641,7 @@ export function MainApp({ user }) {
               {/* Day pills */}
               <div className="day-pills">
                 {DAYS.filter(d=>["mon","wed","fri"].includes(d.id)).map(d=>{ const a=activeDay===d.id;
-                  return(<button key={d.id} onClick={()=>{setActiveDay(d.id);setExpandedEx(null);}}
+                  return(<button key={d.id} onClick={()=>{transitionHelper(() => {setActiveDay(d.id);setExpandedEx(null);});}}
                     className={`day-pill ${a?"active":""}`}
                     style={a?{"--phase-color":"#F1C40F","--phase-color-40":"rgba(241,196,15,0.4)","--phase-color-12":"rgba(241,196,15,0.12)","--phase-color-08":"rgba(241,196,15,0.08)"}:{}}>
                     {`Day ${DAYS.findIndex(x=>x.id===d.id)+1}`}
@@ -673,7 +679,7 @@ export function MainApp({ user }) {
               {/* Day pills */}
               <div className="day-pills">
                 {DAYS.map(d=>{ const a=activeDay===d.id; const isFiller=d.type!=="intense";
-                  return(<button key={d.id} onClick={()=>{setActiveDay(d.id);setExpandedEx(null);setShowBrowser(false);setShowSuggest(false);setShowJoints(false);vibrate(20);}}
+                  return(<button key={d.id} onClick={()=>{transitionHelper(() => {setActiveDay(d.id);setExpandedEx(null);setShowBrowser(false);setShowSuggest(false);setShowJoints(false);});vibrate(20);}}
                     className={`day-pill ${a?(isFiller?"filler-active":"active"):""}`}>
                     {`Day ${DAYS.findIndex(x=>x.id===d.id)+1}`}
                   </button>);
@@ -756,7 +762,7 @@ export function MainApp({ user }) {
                           const ex = getPhaseEx(rawEx);
                           const gifUrl = getGifUrl(ex.name, gifMap);
                           return (<ExCard key={ex.name} ex={ex} phase={phase} isOpen={expandedEx===ex.name}
-                            onToggle={() => { setExpandedEx(expandedEx===ex.name?null:ex.name); vibrate(20); }}
+                            onToggle={() => { transitionHelper(() => setExpandedEx(expandedEx===ex.name?null:ex.name)); vibrate(20); }}
                             onLog={(w,r,n) => logSet(ex.phaseSwap?ex.phaseSwap.name:ex.name,w,r,n)}
                             onDelete={deleteSet} todaySets={todaySets(ex.phaseSwap?ex.phaseSwap.name:ex.name)}
                             logs={logs} prs={prs} onRemoveCustom={ex.custom?()=>removeCustom(activeDay,ex.name):null}
@@ -800,7 +806,7 @@ export function MainApp({ user }) {
 
                   {/* ── Filler finish / stretch CTA ───────────────────── */}
                   <button className="filler-finish-btn" onClick={() => {
-                    setView("stretch");
+                    transitionHelper(() => setView("stretch"));
                     setStretchCat("filler");
                     vibrate([30,20,30]);
                     showToast("📋 Filler stretches loaded");
@@ -845,7 +851,7 @@ export function MainApp({ user }) {
                         </div>
                       );
                       return(<ExCard key={ex.name} ex={ex} phase={phase} isOpen={expandedEx===ex.name}
-                        onToggle={()=>{setExpandedEx(expandedEx===ex.name?null:ex.name); vibrate(20);}}
+                        onToggle={()=>{transitionHelper(() => setExpandedEx(expandedEx===ex.name?null:ex.name)); vibrate(20);}}
                         onLog={(w,r,n)=>logSet(ex.phaseSwap?ex.phaseSwap.name:ex.name,w,r,n)}
                         onDelete={deleteSet} todaySets={todaySets(ex.phaseSwap?ex.phaseSwap.name:ex.name)}
                         logs={logs} prs={prs} onRemoveCustom={ex.custom?()=>removeCustom(activeDay,ex.name):null}
@@ -1455,7 +1461,7 @@ export function MainApp({ user }) {
             <div>
               <div style={{display:"flex",gap:"0.4rem",marginBottom:"0.85rem"}}>
                 {[["push","Push"],["pull","Pull"],["legs","Legs"]].map(([k,l])=>(
-                  <button key={k} className={`stretch-pill ${dayStretchType===k?"active":""}`} onClick={()=>setActiveDay(k==="push"?"mon":k==="pull"?"wed":"fri")} style={{flex:1}}>{l}</button>
+                  <button key={k} className={`stretch-pill ${dayStretchType===k?"active":""}`} onClick={()=>transitionHelper(() => setActiveDay(k==="push"?"mon":k==="pull"?"wed":"fri"))} style={{flex:1}}>{l}</button>
                 ))}
               </div>
               {STRETCH_POST_SESSION[dayStretchType]&&(
@@ -1491,7 +1497,7 @@ export function MainApp({ user }) {
       {/* BOTTOM NAVIGATION BAR */}
       <div className="bottom-nav">
         {NAV_ITEMS.map(nav => (
-          <button key={nav.id} onClick={()=>{setView(nav.id); setShowPhase(false); vibrate(10);}} className={`nav-btn ${view===nav.id?"active":""}`}>
+          <button key={nav.id} onClick={()=>{transitionHelper(() => {setView(nav.id); setShowPhase(false);}); vibrate(10);}} className={`nav-btn ${view===nav.id?"active":""}`}>
             {NavIcons[nav.icon]}
             <span className="nav-label">{nav.label}</span>
           </button>
