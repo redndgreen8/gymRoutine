@@ -6,6 +6,35 @@ import {
   POWER_SUBS, POWER_COMPLEXES, HIIT_CIRCUITS, MUSCLE_SUGGESTIONS, LA_ZONES 
 } from "./defaultWorkspace";
 
+// ─── SVG ICONS ────────────────────────────────────────────────────────────────
+const NavIcons = {
+  log: (
+    <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+    </svg>
+  ),
+  history: (
+    <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>
+    </svg>
+  ),
+  progress: (
+    <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+    </svg>
+  ),
+  recover: (
+    <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+    </svg>
+  ),
+  library: (
+    <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  ),
+};
+
 // ─── UTILS ────────────────────────────────────────────────────────────────────
 function getISOWeek(date = new Date()) {
   const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
@@ -32,6 +61,21 @@ function speak(text, isEnabled) {
     const msg = new SpeechSynthesisUtterance(text);
     window.speechSynthesis.speak(msg);
   }
+}
+
+const chimeAudio = new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg");
+function playChime() {
+  try {
+    chimeAudio.currentTime = 0;
+    chimeAudio.play().catch(e => console.warn("Chime failed", e));
+  } catch (e) {}
+}
+
+function getPhaseForDate(dateStr, workspace) {
+  const d = new Date(dateStr + "T12:00:00");
+  const isoW = getISOWeek(d);
+  const cycleW = ((isoW - workspace.anchorWeek) % 8 + 8) % 8;
+  return workspace.phases.find(p => p.cycleWeeks.includes(cycleW)) || workspace.phases[0];
 }
 
 function cleanExName(str) {
@@ -69,6 +113,19 @@ function getGifUrl(exName, gifMap) {
     "hip abductor": "lever seated hip abduction",
     "dead bugs": "dead bug",
     "supermans": "superman",
+    "tibialis raise": "smith reverse calf raises",
+    "copenhagen plank": "side plank hip adduction",
+    "thread the needle": "spine twist",
+    "neck curl": "side push neck stretch",
+    "neck extension": "neck side stretch",
+    "powell raise": "dumbbell side lying one hand raise",
+    "couch stretch": "intermediate hip flexor and quad stretch",
+    "pigeon": "seated glute stretch",
+    "child's pose": "kneeling lat stretch",
+    "brettzel": "world greatest stretch",
+    "cat/cow": "spine stretch",
+    "open book": "spine twist",
+    "90/90": "seated glute stretch",
     "v-ups": "v-up",
     "bicycle crunches": "bicycle crunch",
     "russian twists": "russian twist",
@@ -91,6 +148,20 @@ function getGifUrl(exName, gifMap) {
   return null;
 }
 
+// ─── REST TIMER RING ──────────────────────────────────────────────────────────
+function RestTimerRing({ progress }) {
+  const r = 15;
+  const circumference = 2 * Math.PI * r;
+  const dashoffset = circumference * (1 - progress);
+  return (
+    <svg className="rest-timer-ring" viewBox="0 0 36 36">
+      <circle className="rest-timer-ring-bg" cx="18" cy="18" r={r} />
+      <circle className="rest-timer-ring-progress" cx="18" cy="18" r={r}
+        strokeDasharray={circumference} strokeDashoffset={dashoffset} />
+    </svg>
+  );
+}
+
 // ─── APP ──────────────────────────────────────────────────────────────────────
 export default function App() {
   const [imageFailed, setImageFailed] = useState(false);
@@ -103,6 +174,7 @@ export default function App() {
   const [notes,   setNotes]   = useStorage("gt5_notes",   {});
   const [sessionTime, setSessionTime] = useStorage("gt5_session_time", "evening");
   const [voiceCoaching, setVoiceCoaching] = useStorage("gt5_voice", false);
+  const [darkMode, setDarkMode] = useStorage("gt5_dark_mode", true);
 
   const [view,        setView]        = useState("log");
   const [activeDay,   setActiveDay]   = useState(()=>{ const t=getTodayId(); return DEFAULT_WORKSPACE.days.find(d=>d.id===t)?.id||"mon"; });
@@ -119,12 +191,15 @@ export default function App() {
   const [expandJoint, setExpandJoint] = useState(null);
   const [restTimer,   setRestTimer]   = useState(null);
   const [restActive,  setRestActive]  = useState(false);
+  const [restTotal,   setRestTotal]   = useState(0);
   const [stretchCat,  setStretchCat]  = useState("warmup");
   const [showImport,  setShowImport]  = useState(false);
   const [importText,  setImportText]  = useState("");
   const [importError, setImportError] = useState("");
   const [gifMap,      setGifMap]      = useState(null);
   const [activeGif,   setActiveGif]   = useState(null);
+  const [showSummary, setShowSummary] = useState(null);
+  const [fillerCardioMin, setFillerCardioMin] = useStorage("gt5_filler_cardio", {}); // {"YYYY-Wn__dayId": mins}
 
   useEffect(() => {
     async function loadGifs() {
@@ -154,10 +229,60 @@ export default function App() {
   const timerRef = useRef(null);
   const toastRef = useRef(null);
 
+  const [showPhaseOverride, setShowPhaseOverride] = useState(false);
+
+  // ── Universal Timer ────────────────────────────────────────────────────────
+  const [showTimer,  setShowTimer]  = useState(false);
+  const [timerTab,   setTimerTab]   = useState("stopwatch"); // "stopwatch" | "countdown" | "interval"
+  // Stopwatch
+  const [swRunning, setSwRunning] = useState(false);
+  const [swMs,      setSwMs]      = useState(0);
+  const [swLaps,    setSwLaps]    = useState([]);
+  const swIntRef   = useRef(null);
+  const swBaseRef  = useRef(0);
+  const swAccRef   = useRef(0);
+  // Countdown
+  const [cdRunning,   setCdRunning]   = useState(false);
+  const [cdTarget,    setCdTarget]    = useState(120);
+  const [cdRemaining, setCdRemaining] = useState(120);
+  const cdIntRef = useRef(null);
+  // Interval
+  const [ivRunning,   setIvRunning]   = useState(false);
+  const [ivWork,      setIvWork]      = useState(45);
+  const [ivRest,      setIvRest]      = useState(30);
+  const [ivRounds,    setIvRounds]    = useState(4);
+  const [ivRound,     setIvRound]     = useState(1);
+  const [ivPhaseT,    setIvPhaseT]    = useState("work");
+  const [ivRemaining, setIvRemaining] = useState(45);
+  const ivIntRef     = useRef(null);
+  const ivEndTimeRef = useRef(0);
+  const ivPhaseRef   = useRef("work");
+  const ivRoundRef   = useRef(1);
+  const ivWorkRef    = useRef(45);
+  const ivRestRef    = useRef(30);
+  const ivRoundsRef  = useRef(4);
+
   const wk = workspaces.find(w => w.id === activeWkId) || workspaces[0];
-  const DAYS = wk.days;
-  const cycleWeek = ((getISOWeek() - wk.anchorWeek) % 8 + 8) % 8;
-  const phase = wk.phases.find(p => p.cycleWeeks.includes(cycleWeek)) || wk.phases[0];
+  const currentISOWeek = getISOWeek();
+
+  // Resolve active phase — manual currentPhaseId, with legacy anchorWeek fallback
+  const phase = (() => {
+    const pid = wk.currentPhaseId;
+    if (pid) return wk.phases.find(p => p.id === pid) || wk.phases[0];
+    // legacy: compute from anchorWeek
+    const cycleWeek = ((currentISOWeek - (wk.anchorWeek || 21)) % 8 + 8) % 8;
+    return wk.phases.find(p => p.cycleWeeks.includes(cycleWeek)) || wk.phases[0];
+  })();
+
+  // Phase is "new week" when no phase has been set for the current ISO week
+  const phaseIsNewWeek = (wk.phaseWeek || 0) !== currentISOWeek;
+
+  // Active day set — 3day (PPL only) or 5day, with fallback for legacy workspaces
+  const DAYS = (() => {
+    if (wk.splitType === "3day") return wk.days3 || wk.days.filter(d => ["mon","wed","fri"].includes(d.id));
+    return wk.days5 || wk.days;
+  })();
+
   const PC = phase.color;
 
   const isRest = phase.id === "rst";
@@ -171,19 +296,47 @@ export default function App() {
     } else if (restTimer === 0 && restActive) { 
       setRestActive(false); 
       vibrate([100, 100, 100]);
+      playChime();
       speak("Rest timer complete. Let's go.", voiceCoaching);
       showToast("⏱ Rest done — go!"); 
     }
     return () => clearTimeout(timerRef.current);
   }, [restActive, restTimer, voiceCoaching]);
 
-  function startRest(s) { setRestTimer(s); setRestActive(true); }
+  function startRest(s) { setRestTotal(s); setRestTimer(s); setRestActive(true); }
   function stopRest() { setRestActive(false); setRestTimer(null); }
   function showToast(msg) { setToast(msg); clearTimeout(toastRef.current); toastRef.current=setTimeout(()=>setToast(null), 2500); }
 
+  function launchCoreCircuit(workSecs, restSecs, rounds) {
+    // Pre-load interval timer with circuit settings, then open the sheet on interval tab
+    ivWorkRef.current   = workSecs;
+    ivRestRef.current   = restSecs;
+    ivRoundsRef.current = rounds;
+    setIvWork(workSecs); setIvRest(restSecs); setIvRounds(rounds);
+    setIvRound(1); setIvPhaseT("work"); setIvRemaining(workSecs); setIvRunning(false);
+    setTimerTab("interval");
+    setShowTimer(true);
+    vibrate(30);
+  }
+
+  function launchCardioStopwatch() {
+    swReset();
+    setTimerTab("stopwatch");
+    setShowTimer(true);
+    setTimeout(() => swStart(), 120); // small delay so sheet animates first
+    vibrate(20);
+  }
+
+  const fillerKey = () => {
+    const d = new Date();
+    const yr = d.getFullYear();
+    const wn = getISOWeek();
+    return `${yr}-W${wn}__${activeDay}`;
+  };
+
   function logSet(exercise, weight, reps, note) {
     const k=`${todayKey()}__${exercise}`; const w=parseFloat(weight)||0;
-    setLogs(prev=>({...prev,[k]:[...(prev[k]||[]),{weight:w,reps:parseInt(reps)||0,note,ts:Date.now()}]}));
+    setLogs(prev=>({...prev,[k]:[...(prev[k]||[]),{weight:w,reps:parseInt(reps)||0,note,ts:Date.now(),phaseId:phase.id}]}));
     vibrate(40);
     if(w>0) { 
       const prev = prs[exercise]||0; 
@@ -205,8 +358,14 @@ export default function App() {
   function addCustom(dayId, name){ setCustoms(prev=>{ const ex=prev[dayId]||[]; if(ex.find(e=>e.name===name)) return prev; return{...prev,[dayId]:[...ex,{name,ref:"—",sets:3,custom:true}]}; }); setShowBrowser(false); showToast(`Added ${name}`); }
   function removeCustom(dayId, name){ setCustoms(prev=>({...prev,[dayId]:(prev[dayId]||[]).filter(e=>e.name!==name)})); }
 
-  const day = DAYS.find(d=>d.id===activeDay);
+  const day = DAYS.find(d=>d.id===activeDay) || DAYS[0] || {};
   const allEx = [...(day?.exercises||[]), ...(customs[activeDay]||[])];
+
+  useEffect(() => {
+    if (DAYS.length > 0 && !DAYS.some(d => d.id === activeDay)) {
+      setActiveDay(DAYS[0].id);
+    }
+  }, [DAYS, activeDay]);
 
   function getPhaseEx(ex) {
     if (isPwr && POWER_SUBS[ex.name]) return {...ex, phaseSwap: POWER_SUBS[ex.name]};
@@ -233,281 +392,536 @@ export default function App() {
   const visibleJoints = isPwr ? ["all_warmup"] : dayJointKeys;
   const dayStretchType = day?.label?.includes("Push") ? "push" : day?.label?.includes("Pull") ? "pull" : day?.label?.includes("Leg") ? "legs" : "filler";
 
+  const PEAK_SESSIONS = {
+    mon: { primaryLift:"Bench Press", goal:"Work to heavy single or 3RM", warmupSets:["bar×10","95×5","115×3","135×2","145×1"], ref:"PR attempt" },
+    wed: { primaryLift:"Deadlift", goal:"Work to heavy single or 3RM", warmupSets:["135×5","185×3","205×2","225×1"], ref:"PR attempt" },
+    fri: { primaryLift:"Squat", goal:"Work to heavy single or 3RM", warmupSets:["bar×10","95×5","135×3","155×2","165×1"], ref:"PR attempt" },
+  };
+
+  // ── Timer helpers ──────────────────────────────────────────────────────────
+  function fmtMs(ms) {
+    const s   = Math.floor(ms / 1000);
+    const min = Math.floor(s / 60);
+    const sec = s % 60;
+    const cs  = Math.floor((ms % 1000) / 10);
+    return `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}.${String(cs).padStart(2,'0')}`;
+  }
+  function fmtSecs(s) {
+    const m = Math.floor(Math.abs(s) / 60);
+    const r = Math.abs(s) % 60;
+    return `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+  }
+  // Stopwatch
+  function swStart() {
+    if (swRunning) return;
+    swBaseRef.current = Date.now();
+    swIntRef.current = setInterval(() => setSwMs(swAccRef.current + (Date.now() - swBaseRef.current)), 47);
+    setSwRunning(true);
+  }
+  function swPause() {
+    clearInterval(swIntRef.current);
+    swAccRef.current += Date.now() - swBaseRef.current;
+    setSwRunning(false);
+  }
+  function swReset() {
+    clearInterval(swIntRef.current);
+    swAccRef.current = 0; swBaseRef.current = 0;
+    setSwMs(0); setSwLaps([]); setSwRunning(false);
+  }
+  function swLap() { if (swRunning) setSwLaps(p => [...p, swMs]); }
+  // Countdown
+  function cdStart(targetOverride) {
+    if (cdRunning) return;
+    const t = targetOverride ?? cdTarget;
+    if (cdRemaining <= 0) setCdRemaining(t);
+    cdIntRef.current = setInterval(() => {
+      setCdRemaining(prev => {
+        if (prev <= 1) {
+          clearInterval(cdIntRef.current);
+          setCdRunning(false);
+          vibrate([100,50,100]); playChime(); speak("Timer done.", voiceCoaching);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    setCdRunning(true);
+  }
+  function cdPause() { clearInterval(cdIntRef.current); setCdRunning(false); }
+  function cdSetTarget(secs) {
+    clearInterval(cdIntRef.current);
+    setCdRunning(false); setCdTarget(secs); setCdRemaining(secs);
+  }
+  // Interval
+  function ivStart() {
+    if (ivRunning) return;
+    ivWorkRef.current   = ivWork;
+    ivRestRef.current   = ivRest;
+    ivRoundsRef.current = ivRounds;
+    ivPhaseRef.current  = "work";
+    ivRoundRef.current  = 1;
+    ivEndTimeRef.current = Date.now() + ivWork * 1000;
+    setIvPhaseT("work"); setIvRound(1); setIvRemaining(ivWork); setIvRunning(true);
+    ivIntRef.current = setInterval(() => {
+      const rem = Math.ceil((ivEndTimeRef.current - Date.now()) / 1000);
+      if (rem <= 0) {
+        if (ivPhaseRef.current === "work") {
+          ivPhaseRef.current = "rest";
+          ivEndTimeRef.current = Date.now() + ivRestRef.current * 1000;
+          setIvPhaseT("rest"); setIvRemaining(ivRestRef.current);
+          vibrate([50,30,50]);
+        } else {
+          const next = ivRoundRef.current + 1;
+          if (next > ivRoundsRef.current) {
+            clearInterval(ivIntRef.current); setIvRunning(false);
+            playChime(); speak("All rounds complete. Good work.", voiceCoaching); vibrate([100,50,100,50,200]);
+          } else {
+            ivPhaseRef.current = "work"; ivRoundRef.current = next;
+            ivEndTimeRef.current = Date.now() + ivWorkRef.current * 1000;
+            setIvPhaseT("work"); setIvRound(next); setIvRemaining(ivWorkRef.current);
+            vibrate([100]);
+          }
+        }
+      } else { setIvRemaining(rem); }
+    }, 250);
+  }
+  function ivPause() { clearInterval(ivIntRef.current); setIvRunning(false); }
+  function ivReset() {
+    clearInterval(ivIntRef.current);
+    setIvRunning(false); setIvRound(1); setIvPhaseT("work"); setIvRemaining(ivWork);
+  }
+  function ivSkip() {
+    if (!ivRunning) return;
+    clearInterval(ivIntRef.current);
+    if (ivPhaseRef.current === "work") {
+      ivPhaseRef.current = "rest";
+      ivEndTimeRef.current = Date.now() + ivRestRef.current * 1000;
+      setIvPhaseT("rest"); setIvRemaining(ivRestRef.current);
+    } else {
+      const next = ivRoundRef.current + 1;
+      if (next > ivRoundsRef.current) { clearInterval(ivIntRef.current); setIvRunning(false); }
+      else {
+        ivPhaseRef.current = "work"; ivRoundRef.current = next;
+        ivEndTimeRef.current = Date.now() + ivWorkRef.current * 1000;
+        setIvPhaseT("work"); setIvRound(next); setIvRemaining(ivWorkRef.current);
+      }
+    }
+    ivIntRef.current = setInterval(() => {
+      const rem = Math.ceil((ivEndTimeRef.current - Date.now()) / 1000);
+      if (rem <= 0) { ivSkip(); } else { setIvRemaining(rem); }
+    }, 250);
+  }
+  // Phase-aware cd presets: HYP=120s STR=240s PWR=210s HIT=40s RST=0 PEAK=300s
+  const PHASE_PRESETS = { hyp:120, str:240, pwr:210, hit:40, rst:0, peak:300 };
+  const timerIsActive = swRunning || cdRunning || ivRunning;
+
   const NAV_ITEMS = [
-    { id: "log", icon: "📝", label: "LOG" },
-    { id: "history", icon: "📚", label: "HISTORY" },
-    { id: "progress", icon: "📈", label: "PROGRESS" },
-    { id: "stretch", icon: "🧘", label: "RECOVER" },
-    { id: "library", icon: "⚙️", label: "LIBRARY" }
+    { id: "log", icon: "log", label: "LOG" },
+    { id: "history", icon: "history", label: "HISTORY" },
+    { id: "progress", icon: "progress", label: "PROGRESS" },
+    { id: "stretch", icon: "recover", label: "RECOVER" },
+    { id: "library", icon: "library", label: "LIBRARY" }
   ];
 
   return (
-    <div style={{minHeight:"100vh",background:"#000000",fontFamily:"'DM Sans',sans-serif",color:"#e0e8f0",paddingBottom:"120px"}}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;600&display=swap');
-        *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;} 
-        input,select,textarea{outline:none;} button{cursor:pointer;}
-        ::-webkit-scrollbar{width:0px;height:0px;}
-        @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-        @keyframes pr{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
-        @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
-        @keyframes glow{0%,100%{box-shadow:0 0 8px rgba(241,196,15,0.2)}50%{box-shadow:0 0 18px rgba(241,196,15,0.5)}}
-        .toast{animation:fadein 0.2s ease;} .pr-banner{animation:pr 0.5s ease;}
-        .rest-pulse{animation:pulse 1s infinite;}
-        .peak-glow{animation:glow 2s infinite;}
-        .ex-row:hover .del-btn{opacity:1!important;}
-        .suggest-card:hover{border-color:rgba(90,240,180,0.35)!important;background:rgba(90,240,180,0.05)!important;}
-        .equip-row:hover{background:#111111!important;}
-        .joint-row:hover{background:#111111!important;}
-        .stretch-row:hover{background:#111111!important;}
-        .time-toggle{transition:all 0.2s ease;}
-        .time-toggle:hover{transform:scale(1.05);}
-        .bottom-nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; background: transparent; border: none; color: #555; transition: all 0.2s; }
-        .bottom-nav-btn.active { color: #fff; }
-      `}</style>
+    <div className="app-shell" data-theme={darkMode ? "dark" : "light"} style={{"--phase-color": PC, "--phase-color-90":`${PC}e6`, "--phase-color-60":`${PC}99`, "--phase-color-40":`${PC}66`, "--phase-color-20":`${PC}33`, "--phase-color-12":`${PC}1f`, "--phase-color-08":`${PC}14`, "--phase-color-05":`${PC}0d`, "--phase-glow":`0 0 20px ${PC}26`}}>
 
-      {/* HEADER (Sticky Glassmorphism) */}
-      <div style={{position:"sticky",top:0,zIndex:100,background:"rgba(0,0,0,0.85)",backdropFilter:"blur(12px)",borderBottom:`1px solid ${PC}22`,padding:"1rem 1rem 0.6rem"}}>
-        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-          <div style={{display:"flex",alignItems:"baseline",gap:"0.5rem"}}>
-            <span style={{fontFamily:"Bebas Neue",fontSize:"1.8rem",color:PC,letterSpacing:"0.05em",lineHeight:1}}>LIFTS</span>
-            <span style={{fontFamily:"DM Mono",fontSize:"0.52rem",color:`${PC}44`,letterSpacing:"0.2em"}}>v5</span>
+      {/* HEADER */}
+      <div className="header">
+        <div className="header-row">
+          <div className="header-brand">
+            <span className="header-title">LIFTS</span>
+            <span className="header-version">v5</span>
           </div>
-          <div style={{display:"flex",gap:"0.4rem",alignItems:"center"}}>
-            <button className="time-toggle" onClick={()=>setSessionTime(t=>t==="morning"?"evening":"morning")}
-              style={{display:"flex",alignItems:"center",gap:"0.2rem",background:sessionTime==="morning"?"rgba(245,200,66,0.08)":"rgba(90,120,200,0.08)",border:`1px solid ${sessionTime==="morning"?"rgba(245,200,66,0.25)":"rgba(90,120,200,0.25)"}`,borderRadius:"100px",padding:"0.22rem 0.5rem",fontSize:"0.7rem",color:sessionTime==="morning"?"#f5c842":"#5a78c8"}}>
+          <div className="header-controls">
+            <a href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer" className="music-quick-btn" title="Open YouTube Music">
+              🎵
+            </a>
+            <button className={`time-toggle-btn ${sessionTime}`} onClick={()=>setSessionTime(t=>t==="morning"?"evening":"morning")}>
               {sessionTime==="morning"?"☀️":"🌙"}
-              <span style={{fontFamily:"DM Mono",fontSize:"0.48rem",letterSpacing:"0.08em"}}>{sessionTime==="morning"?"AM":"PM"}</span>
+              <span className="time-toggle-label">{sessionTime==="morning"?"AM":"PM"}</span>
             </button>
-            <div onClick={()=>setShowPhase(!showPhase)} style={{display:"flex",alignItems:"center",gap:"0.3rem",background:`${PC}12`,border:`1px solid ${PC}30`,borderRadius:"100px",padding:"0.22rem 0.6rem",cursor:"pointer"}}>
-              <span style={{fontSize:"0.75rem"}}>{phase.icon}</span>
-              <span style={{fontFamily:"Bebas Neue",fontSize:"0.95rem",color:PC,letterSpacing:"0.05em",lineHeight:1}}>{phase.short} W{phase.weeks}</span>
+            <div className="phase-badge" onClick={()=>setShowPhase(!showPhase)}>
+              <span className="phase-badge-icon">{phase.icon}</span>
+              <span className="phase-badge-text">{phase.short} W{phase.weeks}</span>
             </div>
           </div>
         </div>
 
         {showPhase&&(
-          <div style={{background:`${PC}09`,border:`1px solid ${PC}20`,borderRadius:"6px",padding:"0.8rem",marginTop:"0.75rem"}}>
-            <div style={{fontFamily:"Bebas Neue",fontSize:"1.1rem",color:PC,letterSpacing:"0.05em",marginBottom:"0.25rem"}}>{phase.name}</div>
-            <div style={{fontFamily:"DM Mono",fontSize:"0.6rem",color:`${PC}90`,marginBottom:"0.5rem"}}>{phase.description}</div>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"0.4rem",marginBottom:"0.5rem"}}>
+          <div className="phase-panel">
+            <div className="phase-panel-title">{phase.name}</div>
+            <div className="phase-panel-desc">{phase.description}</div>
+            <div className="phase-stats-grid">
               {[["Reps",phase.repRange],["Sets",phase.sets],["Rest",phase.rest],["Intensity",phase.intensity]].map(([l,v])=>(
-                <div key={l} style={{background:"#050505",border:"1px solid #111",borderRadius:"4px",padding:"0.35rem 0.5rem"}}>
-                  <div style={{fontFamily:"DM Mono",fontSize:"0.48rem",color:"#444",letterSpacing:"0.15em"}}>{l}</div>
-                  <div style={{fontFamily:"DM Mono",fontSize:"0.62rem",color:PC}}>{v}</div>
+                <div key={l} className="phase-stat">
+                  <div className="phase-stat-label">{l}</div>
+                  <div className="phase-stat-value">{v}</div>
                 </div>
               ))}
             </div>
-            <div style={{fontFamily:"DM Mono",fontSize:"0.56rem",color:`${PC}70`,fontStyle:"italic",padding:"0.4rem",background:"#050505",borderRadius:"4px",border:"1px solid #111"}}>"{phase.cue}"</div>
+            <div className="phase-cue">"{phase.cue}"</div>
           </div>
         )}
       </div>
 
-      {newPR&&(<div className="pr-banner" style={{margin:"0.8rem 1rem 0",padding:"0.6rem 0.8rem",background:`${PC}12`,border:`1px solid ${PC}40`,borderRadius:"6px",display:"flex",alignItems:"center",gap:"0.6rem"}}><span>🏆</span><div><div style={{fontFamily:"Bebas Neue",fontSize:"0.95rem",color:PC,letterSpacing:"0.05em",lineHeight:1}}>NEW PR</div><div style={{fontFamily:"DM Mono",fontSize:"0.58rem",color:`${PC}80`}}>{newPR.exercise} — {newPR.weight}lbs <span style={{color:"#444"}}>(was {newPR.prev})</span></div></div></div>)}
+      {newPR&&(
+        <div className="pr-banner">
+          <span>🏆</span>
+          <div>
+            <div className="pr-banner-title">NEW PR</div>
+            <div className="pr-banner-detail">{newPR.exercise} — {newPR.weight}lbs <span style={{color:"var(--text-tertiary)"}}>(was {newPR.prev})</span></div>
+          </div>
+        </div>
+      )}
 
       {/* ══ LOG ══════════════════════════════════════════════════════════════ */}
       {view==="log"&&(
-        <div style={{padding:"0.8rem 1rem 0", animation:"fadein 0.3s ease"}}>
+        <div className="view-container">
 
-          {/* ── WEEK 7: FULL REST ─────────────────────────────────────── */}
-          {isRest ? (
-            <div>
-              <div style={{background:"linear-gradient(135deg,rgba(44,62,80,0.15),rgba(0,0,0,0))",border:"1px solid rgba(44,62,80,0.4)",borderRadius:"8px",padding:"1.5rem",marginBottom:"0.8rem",textAlign:"center"}}>
-                <div style={{fontSize:"2.5rem",marginBottom:"0.5rem"}}>🧘</div>
-                <div style={{fontFamily:"Bebas Neue",fontSize:"1.8rem",color:"#2C3E50",letterSpacing:"0.05em",lineHeight:1,marginBottom:"0.3rem"}}>FULL REST WEEK</div>
-                <div style={{fontFamily:"DM Mono",fontSize:"0.62rem",color:"#4a6a80",marginBottom:"1rem"}}>Supercompensation in progress. Trust the process.</div>
-                <div style={{display:"grid",gap:"0.5rem",textAlign:"left"}}>
-                  {[
-                    {icon:"🚶",text:"Daily walks — 30–45 min easy pace"},
-                    {icon:"😴",text:"Aggressive sleep: 8–9 hours minimum"},
-                    {icon:"🚫",text:"No DOMS-inducing activity"},
-                    {icon:"🦴",text:"Prehab replaces all lifting — do your joint work"},
-                    {icon:"🌙",text:"Full evening stretch routine every night"},
-                  ].map(r=>(
-                    <div key={r.text} style={{display:"flex",alignItems:"center",gap:"0.6rem",padding:"0.5rem 0.8rem",background:"#050505",borderRadius:"6px",border:"1px solid #111"}}>
-                      <span style={{fontSize:"0.95rem"}}>{r.icon}</span>
-                      <span style={{fontFamily:"DM Mono",fontSize:"0.62rem",color:"#6a8a90"}}>{r.text}</span>
-                    </div>
-                  ))}
-                </div>
+          {/* ── REST WEEK ADVISORY BANNER ────────────────────────── */}
+          {isRest && (
+            <div className="rest-week-banner">
+              <span className="rest-week-banner-icon">🧘</span>
+              <div>
+                <div className="rest-week-banner-title">REST WEEK</div>
+                <div className="rest-week-banner-sub">Log light work below — no heavy lifting</div>
               </div>
             </div>
-          ) : isPeak ? (
+          )}
+          {isPeak ? (
             /* ── WEEK 8: PEAK / TEST ──────────────────────────────────── */
             <div>
-              <div className="peak-glow" style={{background:"linear-gradient(135deg,rgba(241,196,15,0.1),rgba(0,0,0,0))",border:"1px solid rgba(241,196,15,0.3)",borderRadius:"8px",padding:"1.2rem",marginBottom:"1rem",textAlign:"center"}}>
-                <div style={{fontSize:"2rem",marginBottom:"0.3rem"}}>🏆</div>
-                <div style={{fontFamily:"Bebas Neue",fontSize:"1.5rem",color:"#F1C40F",letterSpacing:"0.05em",lineHeight:1,marginBottom:"0.2rem"}}>PEAK WEEK — PR ATTEMPTS</div>
-                <div style={{fontFamily:"DM Mono",fontSize:"0.56rem",color:"#a08a20",marginBottom:"0.5rem"}}>Fresh body from full rest. New PRs reset all baselines.</div>
+              <div className="peak-card">
+                <div className="peak-icon">🏆</div>
+                <div className="peak-title">PEAK WEEK — PR ATTEMPTS</div>
+                <div className="peak-desc">Fresh body from full rest. New PRs reset all baselines.</div>
               </div>
 
               {/* Day pills */}
-              <div style={{display:"flex",gap:"0.4rem",overflowX:"auto",paddingBottom:"0.8rem",scrollbarWidth:"none"}}>
+              <div className="day-pills">
                 {DAYS.filter(d=>["mon","wed","fri"].includes(d.id)).map(d=>{ const a=activeDay===d.id;
-                  return(<button key={d.id} onClick={()=>{setActiveDay(d.id);setExpandedEx(null);}} style={{flexShrink:0,padding:"0.35rem 0.8rem",borderRadius:"100px",border:`1px solid ${a?"#F1C40F50":"#111"}`,background:a?"rgba(241,196,15,0.08)":"#050505",color:a?"#F1C40F":"#555",fontFamily:"Bebas Neue",fontSize:"1.1rem",letterSpacing:"0.05em"}}>{d.name}</button>);
+                  return(<button key={d.id} onClick={()=>{setActiveDay(d.id);setExpandedEx(null);}}
+                    className={`day-pill ${a?"active":""}`}
+                    style={a?{"--phase-color":"#F1C40F","--phase-color-40":"rgba(241,196,15,0.4)","--phase-color-12":"rgba(241,196,15,0.12)","--phase-color-08":"rgba(241,196,15,0.08)"}:{}}>
+                    {`Day ${DAYS.findIndex(x=>x.id===d.id)+1}`}
+                  </button>);
                 })}
               </div>
 
               {/* Peak session */}
               {PEAK_SESSIONS[activeDay] ? (
-                <div style={{background:"#050505",border:"1px solid rgba(241,196,15,0.2)",borderRadius:"6px",overflow:"hidden",marginBottom:"0.6rem"}}>
-                  <div style={{padding:"0.8rem 1rem",borderBottom:"1px solid rgba(241,196,15,0.15)"}}>
+                <div className="peak-session">
+                  <div className="peak-session-header">
                     <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:"0.2rem"}}>
-                      <span style={{fontFamily:"Bebas Neue",fontSize:"1.4rem",color:"#F1C40F",letterSpacing:"0.05em"}}>{PEAK_SESSIONS[activeDay].primaryLift}</span>
-                      <span style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#a08a20"}}>REST: 5–6 MIN</span>
+                      <span className="peak-lift-name">{PEAK_SESSIONS[activeDay].primaryLift}</span>
+                      <span className="peak-lift-rest">REST: 5–6 MIN</span>
                     </div>
-                    <div style={{fontFamily:"DM Mono",fontSize:"0.6rem",color:"#8a7a30"}}>{PEAK_SESSIONS[activeDay].goal}</div>
+                    <div className="peak-goal">{PEAK_SESSIONS[activeDay].goal}</div>
                   </div>
-                  <div style={{padding:"0.8rem 1rem"}}>
-                    <div style={{fontFamily:"DM Mono",fontSize:"0.48rem",color:"#555",letterSpacing:"0.15em",marginBottom:"0.4rem"}}>WARMUP RAMP</div>
-                    <div style={{display:"flex",gap:"0.4rem",flexWrap:"wrap",marginBottom:"0.8rem"}}>
+                  <div style={{padding:"0.9rem 1rem"}}>
+                    <div className="peak-warmup-label">WARMUP RAMP</div>
+                    <div style={{display:"flex",gap:"0.4rem",flexWrap:"wrap",marginBottom:"0.85rem"}}>
                       {PEAK_SESSIONS[activeDay].warmupSets.map((s,i)=>(
-                        <span key={i} style={{fontFamily:"DM Mono",fontSize:"0.6rem",color:"#6a9880",background:"#0a1410",border:"1px solid #122018",borderRadius:"4px",padding:"0.15rem 0.4rem"}}>{s}</span>
+                        <span key={i} className="warmup-chip">{s}</span>
                       ))}
                     </div>
                     <PeakLogArea exercise={PEAK_SESSIONS[activeDay].primaryLift} phase={phase} onLog={logSet} todaySets={todaySets(PEAK_SESSIONS[activeDay].primaryLift)} onDelete={deleteSet} logs={logs} prs={prs} />
                   </div>
                 </div>
               ) : (
-                <div style={{textAlign:"center",padding:"3rem",color:"#333",fontFamily:"DM Mono",fontSize:"0.75rem"}}>Recovery day — no session</div>
+                <div className="empty-state">Recovery day — no session</div>
               )}
             </div>
           ) : (
-            /* ── NORMAL WEEKS (1–6) ──────────────────────────────────── */
+            /* ── NORMAL WEEKS ─────────────────────────────────────────── */
             <>
               {/* Day pills */}
-              <div style={{display:"flex",gap:"0.4rem",overflowX:"auto",paddingBottom:"0.8rem",scrollbarWidth:"none"}}>
-                {DAYS.map(d=>{ const a=activeDay===d.id; const bc=d.type==="intense"?PC:"#42a8e0";
-                  return(<button key={d.id} onClick={()=>{setActiveDay(d.id);setExpandedEx(null);setShowBrowser(false);setShowSuggest(false);setShowJoints(false);vibrate(20);}} style={{flexShrink:0,padding:"0.35rem 0.8rem",borderRadius:"100px",border:`1px solid ${a?bc+"60":"#111"}`,background:a?`${bc}12`:"#050505",color:a?bc:"#555",fontFamily:"Bebas Neue",fontSize:"1.1rem",letterSpacing:"0.05em",transition:"all 0.2s"}}>{d.name}</button>);
+              <div className="day-pills">
+                {DAYS.map(d=>{ const a=activeDay===d.id; const isFiller=d.type!=="intense";
+                  return(<button key={d.id} onClick={()=>{setActiveDay(d.id);setExpandedEx(null);setShowBrowser(false);setShowSuggest(false);setShowJoints(false);vibrate(20);}}
+                    className={`day-pill ${a?(isFiller?"filler-active":"active"):""}`}>
+                    {`Day ${DAYS.findIndex(x=>x.id===d.id)+1}`}
+                  </button>);
                 })}
               </div>
 
               {/* Info bar */}
-              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:"0.8rem",padding:"0.5rem 0.8rem",background:"#050505",borderRadius:"6px",border:"1px solid #111"}}>
-                <div style={{display:"flex",gap:"0.5rem",alignItems:"center"}}>
-                  <span style={{fontFamily:"DM Mono",fontSize:"0.62rem",color:PC,letterSpacing:"0.1em"}}>{day.label}</span>
-                  <span style={{fontFamily:"DM Mono",fontSize:"0.56rem",color:"#444"}}>· {day.muscles.join(", ")}</span>
+              <div className="info-bar">
+                <div className="info-bar-left">
+                  <span className="info-bar-label">{day?.label}</span>
+                  <span className="info-bar-muscles">· {day?.muscles?.join(", ")}</span>
                 </div>
-                <div style={{display:"flex",alignItems:"center",gap:"0.4rem"}}>
-                  {todayVolume>0&&<span style={{fontFamily:"DM Mono",fontSize:"0.6rem",color:`${PC}80`}}>{todayVolume.toLocaleString()}lbs</span>}
-                  <span style={{fontFamily:"DM Mono",fontSize:"0.52rem",background:`${PC}15`,color:PC,borderRadius:"4px",padding:"0.1rem 0.4rem",letterSpacing:"0.1em"}}>{phase.short}</span>
+                <div className="info-bar-right">
+                  {todayVolume>0&&<span className="info-bar-volume">{todayVolume.toLocaleString()}lbs</span>}
+                  <span className="info-bar-phase">{phase.short}</span>
                 </div>
               </div>
 
               {/* Session note */}
-              <textarea placeholder="Session notes…" value={notes[todayKey()]||""} onChange={e=>setNotes(p=>({...p,[todayKey()]:e.target.value}))} rows={1}
-                style={{width:"100%",padding:"0.5rem 0.8rem",background:"#050505",border:"1px solid #111",borderRadius:"6px",color:"#888",fontFamily:"DM Mono",fontSize:"0.65rem",resize:"none",marginBottom:"0.8rem"}}/>
+              <textarea className="session-note" placeholder="Session notes…" value={notes[todayKey()]||""} onChange={e=>setNotes(p=>({...p,[todayKey()]:e.target.value}))} rows={1}/>
 
-              {/* HIIT circuit */}
-              {isHIT&&day.type==="intense"&&(
-                <div style={{background:"rgba(142,68,173,0.08)",border:"1px solid rgba(142,68,173,0.2)",borderRadius:"6px",padding:"0.8rem",marginBottom:"0.8rem"}}>
-                  <div style={{fontFamily:"Bebas Neue",fontSize:"1.1rem",color:"#8E44AD",letterSpacing:"0.05em",marginBottom:"0.4rem"}}>🔥 DELOAD CIRCUIT</div>
-                  {(HIIT_CIRCUITS[activeDay]||[]).map(m=>{
-                    const cName = cleanExName(m);
-                    const gUrl = getGifUrl(cName, gifMap);
-                    return (
-                      <div key={m} style={{fontFamily:"DM Sans",fontSize:"0.8rem",color:"#888",padding:"0.2rem 0",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                        <span>· {m}</span>
-                        {!m.startsWith("—") && <button onClick={e=>{e.stopPropagation(); setImageFailed(false); setActiveGif({name:cName,url:gUrl});}} style={{background:"none",border:"none",padding:0,fontSize:"1rem",cursor:"pointer"}}>📺</button>}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+              {/* ── FILLER / CARDIO DAY ────────────────────────────────── */}
+              {day?.type !== "intense" ? (
+                <div className="filler-day-panel">
 
-              {/* Power complex */}
-              {isPwr&&POWER_COMPLEXES[activeDay]&&(
-                <div style={{background:"rgba(231,76,60,0.08)",border:"1px solid rgba(231,76,60,0.2)",borderRadius:"6px",padding:"0.8rem",marginBottom:"0.8rem"}}>
-                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:"0.4rem"}}>
-                    <span style={{fontFamily:"Bebas Neue",fontSize:"1.1rem",color:"#E74C3C",letterSpacing:"0.05em"}}>{POWER_COMPLEXES[activeDay].name}</span>
-                    <span style={{fontFamily:"DM Mono",fontSize:"0.6rem",color:"#888"}}>{POWER_COMPLEXES[activeDay].sets}</span>
+                  {/* ── Cardio section ─────────────────────────────────── */}
+                  <div className="filler-section">
+                    <div className="filler-section-header">
+                      <span className="filler-section-icon">🏃</span>
+                      <span className="filler-section-title">CARDIO</span>
+                      <button className="filler-track-btn" onClick={launchCardioStopwatch} title="Open stopwatch">
+                        ⏱ TRACK
+                      </button>
+                    </div>
+                    <div className="filler-cardio-list">
+                      {allEx.filter(e => /min/.test(e.ref||"")||/swimming|stair|cardio|row|bike/i.test(e.name)).map(rawEx => {
+                        const ex = getPhaseEx(rawEx);
+                        const fk = fillerKey();
+                        const saved = fillerCardioMin[`${fk}__${ex.name}`];
+                        return (
+                          <div key={ex.name} className="filler-cardio-row">
+                            <div className="filler-cardio-info">
+                              <span className="filler-cardio-name">{ex.name}</span>
+                              <span className="filler-cardio-ref">{ex.ref}</span>
+                            </div>
+                            <div className="filler-cardio-log">
+                              {saved ? (
+                                <span className="filler-cardio-done">✓ {saved} min</span>
+                              ) : (
+                                <div className="filler-dur-row">
+                                  {[15,20,30,40,45].map(m => (
+                                    <button key={m} className="filler-dur-btn" onClick={() => {
+                                      setFillerCardioMin(p => ({...p, [`${fk}__${ex.name}`]: m}));
+                                      showToast(`✓ ${ex.name} — ${m} min logged`);
+                                      vibrate(30);
+                                    }}>{m}</button>
+                                  ))}
+                                  <span className="filler-dur-unit">min</span>
+                                </div>
+                              )}
+                              {saved && (
+                                <button className="filler-dur-undo" onClick={() => setFillerCardioMin(p => { const n={...p}; delete n[`${fk}__${ex.name}`]; return n; })}>undo</button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <div style={{fontFamily:"DM Mono",fontSize:"0.62rem",color:"#b06060",marginBottom:"0.5rem"}}>{POWER_COMPLEXES[activeDay].load}</div>
-                  {POWER_COMPLEXES[activeDay].steps.map((s,i)=>{
-                    const cName = cleanExName(s);
-                    const gUrl = getGifUrl(cName, gifMap);
-                    return (
-                      <div key={i} style={{fontFamily:"DM Sans",fontSize:"0.8rem",color:"#888",padding:"0.2rem 0",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                        <span><span style={{color:"#444",marginRight:"0.4rem"}}>{i+1}.</span>{s}</span>
-                        <button onClick={e=>{e.stopPropagation(); setImageFailed(false); setActiveGif({name:cName,url:gUrl});}} style={{background:"none",border:"none",padding:0,fontSize:"1rem",cursor:"pointer"}}>📺</button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
 
-              {/* Exercises */}
-              <div style={{display:"flex",flexDirection:"column",gap:"0.5rem",marginBottom:"0.8rem"}}>
-                {allEx.map(rawEx=>{
-                  const ex=getPhaseEx(rawEx);
-                  const gifUrl = getGifUrl(ex.name, gifMap);
-                  if(ex.strDrop) return(
-                    <div key={ex.name} style={{padding:"0.6rem 0.8rem",background:"#050505",border:"1px solid #111",borderRadius:"6px",display:"flex",alignItems:"center",justifyContent:"space-between",opacity:0.4}}>
-                      <span style={{fontFamily:"DM Mono",fontSize:"0.7rem",color:"#555"}}>{ex.name}</span>
-                      <span style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#444",background:"#000",border:"1px solid #222",borderRadius:"4px",padding:"0.1rem 0.4rem"}}>str: skip</span>
+                  {/* ── Accessory lifts section (non-cardio) ─────────────── */}
+                  {allEx.filter(e => !/min/.test(e.ref||"")||!/swimming|stair|cardio|row|bike/i.test(e.name)).filter(e => !/min/.test(e.ref||"")).length > 0 && (
+                    <div className="filler-section">
+                      <div className="filler-section-header">
+                        <span className="filler-section-icon">🏋️</span>
+                        <span className="filler-section-title">ACCESSORIES</span>
+                      </div>
+                      <div className="exercise-list">
+                        {allEx.filter(e => !/min/.test(e.ref||"")).map(rawEx => {
+                          const ex = getPhaseEx(rawEx);
+                          const gifUrl = getGifUrl(ex.name, gifMap);
+                          return (<ExCard key={ex.name} ex={ex} phase={phase} isOpen={expandedEx===ex.name}
+                            onToggle={() => { setExpandedEx(expandedEx===ex.name?null:ex.name); vibrate(20); }}
+                            onLog={(w,r,n) => logSet(ex.phaseSwap?ex.phaseSwap.name:ex.name,w,r,n)}
+                            onDelete={deleteSet} todaySets={todaySets(ex.phaseSwap?ex.phaseSwap.name:ex.name)}
+                            logs={logs} prs={prs} onRemoveCustom={ex.custom?()=>removeCustom(activeDay,ex.name):null}
+                            isCardio={false}
+                            onPlayGif={()=>{setImageFailed(false); setActiveGif({name:ex.name,url:gifUrl});}}/>);
+                        })}
+                      </div>
                     </div>
-                  );
-                  return(<ExCard key={ex.name} ex={ex} phase={phase} isOpen={expandedEx===ex.name}
-                    onToggle={()=>{setExpandedEx(expandedEx===ex.name?null:ex.name); vibrate(20);}}
-                    onLog={(w,r,n)=>logSet(ex.phaseSwap?ex.phaseSwap.name:ex.name,w,r,n)}
-                    onDelete={deleteSet} todaySets={todaySets(ex.phaseSwap?ex.phaseSwap.name:ex.name)}
-                    logs={logs} prs={prs} onRemoveCustom={ex.custom?()=>removeCustom(activeDay,ex.name):null}
-                    onPlayGif={()=>{setImageFailed(false); setActiveGif({name:ex.name,url:gifUrl});}}/>);
-                })}
-              </div>
+                  )}
 
-              {/* Core */}
-              {day.core&&!isHIT&&(
-                <div style={{background:"rgba(231,76,60,0.05)",border:"1px solid rgba(231,76,60,0.15)",borderRadius:"6px",padding:"0.8rem",marginBottom:"0.8rem"}}>
-                  <div style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"rgba(231,76,60,0.6)",letterSpacing:"0.18em",marginBottom:"0.4rem"}}>{day.core.label} · {day.core.rounds} rounds · {day.core.rest} rest</div>
-                  {day.core.moves.map(m=>{
-                    const cName = cleanExName(m);
-                    const gUrl = getGifUrl(cName, gifMap);
-                    return (
-                      <div key={m} style={{fontFamily:"DM Sans",fontSize:"0.8rem",color:"#888",padding:"0.2rem 0",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                        <span>· {m}</span>
-                        <button onClick={e=>{e.stopPropagation(); setImageFailed(false); setActiveGif({name:cName,url:gUrl});}} style={{background:"none",border:"none",padding:0,fontSize:"1rem",cursor:"pointer"}}>📺</button>
+                  {/* ── Core circuit section ───────────────────────────── */}
+                  {day.core && (
+                    <div className="filler-section">
+                      <div className="filler-section-header">
+                        <span className="filler-section-icon">💪</span>
+                        <span className="filler-section-title">{day.core.label.toUpperCase()} · {day.core.rounds} ROUNDS</span>
+                        <button className="filler-circuit-btn" onClick={() => {
+                          // Parse work secs from core rest string (e.g. "45s")
+                          const restS = parseInt(day.core.rest) || 15;
+                          launchCoreCircuit(45, restS, day.core.rounds);
+                        }}>
+                          ▶ RUN CIRCUIT
+                        </button>
                       </div>
-                    );
-                  })}
+                      <div className="filler-circuit-meta">{day.core.rest} rest between rounds</div>
+                      <div className="filler-circuit-moves">
+                        {day.core.moves.map((m, i) => {
+                          const cName = cleanExName(m);
+                          const gUrl = getGifUrl(cName, gifMap);
+                          return (
+                            <div key={m} className="filler-circuit-move">
+                              <span className="filler-circuit-step">{i+1}</span>
+                              <span className="filler-circuit-name">{m}</span>
+                              <button className="gif-btn" onClick={e=>{e.stopPropagation(); setImageFailed(false); setActiveGif({name:cName,url:gUrl});}} title="See GIF">📺</button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ── Filler finish / stretch CTA ───────────────────── */}
+                  <button className="filler-finish-btn" onClick={() => {
+                    setView("stretch");
+                    setStretchCat("filler");
+                    vibrate([30,20,30]);
+                    showToast("📋 Filler stretches loaded");
+                  }}>
+                    📋 → TODAY'S STRETCHES
+                  </button>
+
                 </div>
+              ) : (
+                /* ── INTENSE DAY ─────────────────────────────────────── */
+                <>
+                  {/* Power complex */}
+                  {isPwr&&POWER_COMPLEXES[activeDay]&&(
+                    <div className="circuit-block power">
+                      <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:"0.45rem"}}>
+                        <span className="circuit-title" style={{color:"#E74C3C",marginBottom:0}}>{POWER_COMPLEXES[activeDay].name}</span>
+                        <span className="circuit-subtitle" style={{color:"#888",marginBottom:0}}>{POWER_COMPLEXES[activeDay].sets}</span>
+                      </div>
+                      <div className="circuit-subtitle" style={{color:"#b06060"}}>{POWER_COMPLEXES[activeDay].load}</div>
+                      {POWER_COMPLEXES[activeDay].steps.map((s,i)=>{
+                        const cName = cleanExName(s);
+                        const gUrl = getGifUrl(cName, gifMap);
+                        return (
+                          <div key={i} className="circuit-item">
+                            <span><span className="circuit-step-num">{i+1}.</span>{s}</span>
+                            <button className="gif-btn" onClick={e=>{e.stopPropagation(); setImageFailed(false); setActiveGif({name:cName,url:gUrl});}}>📺</button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Exercises */}
+                  <div className="exercise-list">
+                    {allEx.map(rawEx=>{
+                      const ex=getPhaseEx(rawEx);
+                      const gifUrl = getGifUrl(ex.name, gifMap);
+                      if(ex.strDrop) return(
+                        <div key={ex.name} className="ex-skipped">
+                          <span className="ex-skipped-name">{ex.name}</span>
+                          <span className="ex-skipped-badge">str: skip</span>
+                        </div>
+                      );
+                      return(<ExCard key={ex.name} ex={ex} phase={phase} isOpen={expandedEx===ex.name}
+                        onToggle={()=>{setExpandedEx(expandedEx===ex.name?null:ex.name); vibrate(20);}}
+                        onLog={(w,r,n)=>logSet(ex.phaseSwap?ex.phaseSwap.name:ex.name,w,r,n)}
+                        onDelete={deleteSet} todaySets={todaySets(ex.phaseSwap?ex.phaseSwap.name:ex.name)}
+                        logs={logs} prs={prs} onRemoveCustom={ex.custom?()=>removeCustom(activeDay,ex.name):null}
+                        isCardio={/\d+.*min/.test(ex.ref||"")}
+                        onPlayGif={()=>{setImageFailed(false); setActiveGif({name:ex.name,url:gifUrl});}}/>);
+                    })}
+                  </div>
+
+                  {/* HIIT circuit */}
+                  {isHIT&&(
+                    <div className="circuit-block hiit">
+                      <div className="circuit-title" style={{color:"#8E44AD"}}>🔥 DELOAD CIRCUIT</div>
+                      {(HIIT_CIRCUITS[activeDay]||[]).map(m=>{
+                        const cName = cleanExName(m);
+                        const gUrl = getGifUrl(cName, gifMap);
+                        return (
+                          <div key={m} className="circuit-item">
+                            <span>· {m}</span>
+                            {!m.startsWith("—") && <button className="gif-btn" onClick={e=>{e.stopPropagation(); setImageFailed(false); setActiveGif({name:cName,url:gUrl});}}>📺</button>}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Core (non-HIT intense days) */}
+                  {day.core&&!isHIT&&(
+                    <div className="circuit-block core">
+                      <div className="circuit-meta">{day.core.label} · {day.core.rounds} rounds · {day.core.rest} rest</div>
+                      {day.core.moves.map(m=>{
+                        const cName = cleanExName(m);
+                        const gUrl = getGifUrl(cName, gifMap);
+                        return (
+                          <div key={m} className="circuit-item">
+                            <span>· {m}</span>
+                            <button className="gif-btn" onClick={e=>{e.stopPropagation(); setImageFailed(false); setActiveGif({name:cName,url:gUrl});}}>📺</button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Action buttons */}
+                  <div className="action-grid">
+                    <button className={`action-btn ${showSuggest?"active-suggest":""}`} onClick={()=>{setShowSuggest(!showSuggest);setShowBrowser(false);setShowJoints(false);}}>⚡ SUGGEST</button>
+                    <button className={`action-btn ${showBrowser?"active-add":""}`} onClick={()=>{setShowBrowser(!showBrowser);setShowSuggest(false);setShowJoints(false);}}>🏋️ ADD</button>
+                    <button className={`action-btn ${showJoints?"active-prehab":""}`} onClick={()=>{setShowJoints(!showJoints);setShowSuggest(false);setShowBrowser(false);}}>🦴 PREHAB</button>
+                  </div>
+
+                  {/* Finish session */}
+                  {todayVolume>0&&(
+                    <button className="finish-session-btn" style={{borderColor:`${PC}30`,color:PC}} onClick={()=>{
+                      const done=allEx.filter(e=>{const n=e.phaseSwap?e.phaseSwap.name:e.name;return todaySets(n).length>0;});
+                      const skipped=allEx.filter(e=>{const n=e.phaseSwap?e.phaseSwap.name:e.name;return todaySets(n).length===0;}).map(e=>e.name);
+                      const prsHitArr=done.filter(e=>{const n=e.phaseSwap?e.phaseSwap.name:e.name;const sets=todaySets(n);const mx=sets.length?Math.max(...sets.map(s=>s.weight)):0;return mx>0&&prs[n]&&mx>=prs[n];}).map(e=>{const n=e.phaseSwap?e.phaseSwap.name:e.name;return{name:n,weight:Math.max(...todaySets(n).map(s=>s.weight))};});
+                      setShowSummary({volume:todayVolume,exercises:{done:done.length,total:allEx.length,skipped},prsHit:prsHitArr,phaseCue:phase.cue,phaseColor:phase.color,phaseShort:phase.short,phaseIcon:phase.icon});
+                      vibrate([50,30,50]);
+                    }}>⚡ FINISH SESSION</button>
+                  )}
+                </>
               )}
 
-              {/* Action buttons */}
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:"0.5rem",marginBottom:"1.5rem"}}>
-                <button onClick={()=>{setShowSuggest(!showSuggest);setShowBrowser(false);setShowJoints(false);}} style={{padding:"0.6rem 0",background:showSuggest?`${PC}15`:"#050505",border:`1px solid ${showSuggest?PC+"40":"#111"}`,borderRadius:"6px",color:showSuggest?PC:"#666",fontFamily:"DM Mono",fontSize:"0.6rem",letterSpacing:"0.08em"}}>⚡ SUGGEST</button>
-                <button onClick={()=>{setShowBrowser(!showBrowser);setShowSuggest(false);setShowJoints(false);}} style={{padding:"0.6rem 0",background:showBrowser?"rgba(180,160,255,0.15)":"#050505",border:`1px solid ${showBrowser?"rgba(180,160,255,0.4)":"#111"}`,borderRadius:"6px",color:showBrowser?"#b4a0ff":"#666",fontFamily:"DM Mono",fontSize:"0.6rem",letterSpacing:"0.08em"}}>🏋️ ADD</button>
-                <button onClick={()=>{setShowJoints(!showJoints);setShowSuggest(false);setShowBrowser(false);}} style={{padding:"0.6rem 0",background:showJoints?"rgba(41,128,185,0.15)":"#050505",border:`1px solid ${showJoints?"rgba(41,128,185,0.4)":"#111"}`,borderRadius:"6px",color:showJoints?"#5dade2":"#666",fontFamily:"DM Mono",fontSize:"0.6rem",letterSpacing:"0.08em"}}>🦴 PREHAB</button>
-              </div>
-
-              {/* Drawers for actions... */}
+              {/* Suggestions drawer */}
               {showSuggest&&(
-                <div style={{background:"#050505",border:`1px solid ${PC}22`,borderRadius:"6px",padding:"0.8rem",marginBottom:"1.5rem"}}>
-                  <div style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:`${PC}66`,letterSpacing:"0.18em",marginBottom:"0.6rem"}}>FOR {day.muscles.join(" + ").toUpperCase()} · {phase.short} PHASE</div>
-                  {getSuggestions(day.muscles).map(s=>(
-                    <div key={s.name} className="suggest-card" onClick={()=>addCustom(activeDay,s.name)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0.5rem 0.6rem",background:"#000",border:"1px solid #111",borderRadius:"4px",cursor:"pointer",transition:"all 0.15s",marginBottom:"0.4rem"}}>
-                      <div><div style={{fontFamily:"DM Sans",fontSize:"0.8rem",color:"#aaa"}}>{s.name}</div><div style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#444"}}>{s.zone} · {s.equipment}</div></div>
-                      <span style={{color:"#555",fontSize:"0.9rem"}}>+</span>
-                    </div>
-                  ))}
+                <div className="drawer" style={{borderColor:"var(--phase-color-20)"}}>
+                  <div className="drawer-header" style={{color:"var(--phase-color-60)"}}>FOR {day.muscles.join(" + ").toUpperCase()} · {phase.short} PHASE</div>
+                  <div style={{padding:"0.6rem 0.8rem"}}>
+                    {getSuggestions(day.muscles).map(s=>(
+                      <div key={s.name} className="suggest-card" onClick={()=>addCustom(activeDay,s.name)}>
+                        <div>
+                          <div className="suggest-name">{s.name}</div>
+                          <div className="suggest-meta">{s.zone} · {s.equipment}</div>
+                        </div>
+                        <span className="suggest-add">+</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
               {/* LA Fitness browser */}
               {showBrowser&&(
-                <div style={{background:"#050505",border:"1px solid #111",borderRadius:"6px",overflow:"hidden",marginBottom:"1.5rem"}}>
-                  <div style={{padding:"0.6rem 0.8rem",borderBottom:"1px solid #111",fontFamily:"DM Mono",fontSize:"0.55rem",color:"#5a4a80",letterSpacing:"0.18em"}}>LA FITNESS EQUIPMENT</div>
-                  <div style={{display:"flex",gap:0,borderBottom:"1px solid #111",overflowX:"auto"}}>
-                    {Object.entries(LA_ZONES).map(([z,zd])=>(<button key={z} onClick={()=>{setBrowserZone(z);setBrowserEq(null);}} style={{flexShrink:0,padding:"0.5rem 0.8rem",background:"transparent",border:"none",borderBottom:`2px solid ${browserZone===z?zd.color:"transparent"}`,color:browserZone===z?zd.color:"#444",fontFamily:"DM Mono",fontSize:"0.6rem",letterSpacing:"0.08em",transition:"all 0.15s",marginBottom:"-1px"}}>{zd.icon} {z}</button>))}
+                <div className="drawer">
+                  <div className="drawer-header" style={{color:"#5a4a80"}}>LA FITNESS EQUIPMENT</div>
+                  <div style={{display:"flex",gap:0,borderBottom:"1px solid var(--border-subtle)",overflowX:"auto"}}>
+                    {Object.entries(LA_ZONES).map(([z,zd])=>(
+                      <button key={z} onClick={()=>{setBrowserZone(z);setBrowserEq(null);}}
+                        className={`equip-zone-tab ${browserZone===z?"active":""}`}
+                        style={{color:browserZone===z?zd.color:"var(--text-tertiary)"}}>
+                        {zd.icon} {z}
+                      </button>
+                    ))}
                   </div>
                   <div style={{maxHeight:"300px",overflowY:"auto"}}>
                     {LA_ZONES[browserZone].equipment.map(eq=>(
                       <div key={eq.name}>
-                        <div className="equip-row" onClick={()=>setBrowserEq(browserEq===eq.name?null:eq.name)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0.6rem 0.8rem",borderBottom:"1px solid #0a0a0a",cursor:"pointer"}}>
-                          <span style={{fontFamily:"DM Sans",fontSize:"0.8rem",color:"#888"}}>{eq.name}</span>
-                          <span style={{color:"#444",fontSize:"0.6rem",transform:browserEq===eq.name?"rotate(180deg)":"none",transition:"transform 0.2s"}}>▾</span>
+                        <div className="equip-row" onClick={()=>setBrowserEq(browserEq===eq.name?null:eq.name)}>
+                          <span className="equip-name">{eq.name}</span>
+                          <span className={`equip-chevron ${browserEq===eq.name?"open":""}`}>▾</span>
                         </div>
-                        {browserEq===eq.name&&(<div style={{background:"#000",borderBottom:"1px solid #111"}}>{eq.ex.map(n=>{ const has=allEx.some(e=>e.name===n); return(<div key={n} onClick={()=>!has&&addCustom(activeDay,n)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0.4rem 1.2rem",borderBottom:"1px solid #050505",cursor:has?"default":"pointer",opacity:has?0.35:1}}><span style={{fontFamily:"DM Mono",fontSize:"0.7rem",color:has?"#444":"#aaa"}}>{n}</span><span style={{fontFamily:"DM Mono",fontSize:"0.65rem",color:has?"#222":"#555"}}>{has?"✓":"+"}</span></div>);})}</div>)}
+                        {browserEq===eq.name&&(
+                          <div style={{background:"var(--bg-input)",borderBottom:"1px solid var(--border-subtle)"}}>
+                            {eq.ex.map(n=>{ const has=allEx.some(e=>e.name===n); return(
+                              <div key={n} className={`equip-ex-item ${has?"added":""}`} onClick={()=>!has&&addCustom(activeDay,n)}>
+                                <span className="equip-ex-name">{n}</span>
+                                <span className="equip-ex-action">{has?"✓":"+"}</span>
+                              </div>
+                            );})}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -516,34 +930,39 @@ export default function App() {
 
               {/* Joint / Prehab panel */}
               {showJoints&&(
-                <div style={{background:"#050505",border:"1px solid rgba(41,128,185,0.25)",borderRadius:"6px",overflow:"hidden",marginBottom:"1.5rem"}}>
-                  <div style={{padding:"0.6rem 0.8rem",borderBottom:"1px solid rgba(41,128,185,0.2)",fontFamily:"DM Mono",fontSize:"0.55rem",color:"#5dade2",letterSpacing:"0.18em",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                    <span>🦴 JOINT & PREHAB · {day.name}</span>
-                    {isPwr&&<span style={{fontSize:"0.5rem",color:"#444"}}>warmup only on power week</span>}
+                <div className="joint-panel">
+                  <div className="joint-header">
+                    <span>🦴 JOINT & PREHAB · {day?.name}</span>
+                    {isPwr&&<span style={{fontSize:"0.5rem",color:"var(--text-tertiary)"}}>warmup only on power week</span>}
                   </div>
                   {visibleJoints.map(jk=>{
                     const j=JOINT_WORK[jk]; if(!j) return null;
                     const isExp=expandJoint===jk;
                     return(
                       <div key={jk}>
-                        <div className="joint-row" onClick={()=>setExpandJoint(isExp?null:jk)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0.6rem 0.8rem",borderBottom:"1px solid #0a0a0a",cursor:"pointer"}}>
-                          <div style={{display:"flex",alignItems:"center",gap:"0.5rem"}}>
-                            <div style={{width:"4px",height:"16px",borderRadius:"2px",background:j.color}}/>
-                            <span style={{fontFamily:"DM Mono",fontSize:"0.7rem",color:j.color,letterSpacing:"0.08em"}}>{j.label}</span>
+                        <div className="joint-row" onClick={()=>setExpandJoint(isExp?null:jk)}>
+                          <div className="joint-row-left">
+                            <div className="joint-accent" style={{background:j.color}}/>
+                            <span className="joint-label" style={{color:j.color}}>{j.label}</span>
                           </div>
-                          <span style={{color:"#444",fontSize:"0.6rem",transform:isExp?"rotate(180deg)":"none",transition:"transform 0.2s"}}>▾</span>
+                          <span className={`equip-chevron ${isExp?"open":""}`}>▾</span>
                         </div>
                         {isExp&&(
-                          <div style={{background:"#000",borderBottom:"1px solid #111"}}>
+                          <div style={{background:"var(--bg-input)",borderBottom:"1px solid var(--border-subtle)"}}>
                             {j.exercises.map((e,i)=>{
                               const setsVal = typeof e.sets === "object" ? (e.sets[phase.id] || "—") : e.sets;
+                              const cName = cleanExName(e.name);
+                              const gUrl = getGifUrl(cName, gifMap);
                               return(
-                                <div key={e.name} style={{padding:"0.5rem 1.2rem",borderBottom:i<j.exercises.length-1?"1px solid #050505":"none"}}>
-                                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:"0.2rem"}}>
-                                    <span style={{fontFamily:"DM Sans",fontSize:"0.8rem",color:"#aaa"}}>{e.name}</span>
-                                    <span style={{fontFamily:"DM Mono",fontSize:"0.65rem",color:setsVal==="Drop"?"#555":j.color}}>{setsVal}</span>
+                                <div key={e.name} className="joint-ex-item">
+                                  <div className="joint-ex-header">
+                                    <span className="joint-ex-name">
+                                      {e.name}
+                                      <button className="gif-btn" onClick={ev=>{ev.stopPropagation(); setImageFailed(false); setActiveGif({name:cName,url:gUrl});}} style={{marginLeft:"0.4rem"}}>📺</button>
+                                    </span>
+                                    <span className="joint-ex-sets" style={{color:setsVal==="Drop"?"var(--text-tertiary)":j.color}}>{setsVal}</span>
                                   </div>
-                                  <div style={{fontFamily:"DM Mono",fontSize:"0.6rem",color:"#555"}}>{e.note}</div>
+                                  <div className="joint-ex-note">{e.note}</div>
                                 </div>
                               );
                             })}
@@ -561,27 +980,33 @@ export default function App() {
 
       {/* ══ HISTORY ══════════════════════════════════════════════════════════ */}
       {view==="history"&&(
-        <div style={{padding:"1rem", animation:"fadein 0.3s ease"}}>
-          <div style={{fontFamily:"DM Mono",fontSize:"0.52rem",color:"#555",letterSpacing:"0.2em",marginBottom:"1rem"}}>ALL SESSIONS</div>
-          {Object.keys(grouped).length===0&&<div style={{textAlign:"center",color:"#333",fontFamily:"DM Mono",fontSize:"0.7rem",padding:"3rem 0"}}>No sessions logged yet</div>}
+        <div className="view-container">
+          <div className="section-label">ALL SESSIONS</div>
+          {Object.keys(grouped).length===0&&<div className="empty-state">No sessions logged yet</div>}
           {Object.entries(grouped).map(([date,exMap])=>(
-            <div key={date} style={{marginBottom:"1.5rem"}}>
-              <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",marginBottom:"0.5rem"}}>
-                <span style={{fontFamily:"Bebas Neue",fontSize:"1.4rem",color:"#aaa",letterSpacing:"0.05em"}}>{fmtDate(date)}</span>
-                <span style={{fontFamily:"DM Mono",fontSize:"0.6rem",color:`#666`}}>{Object.entries(exMap).reduce((s,[,sets])=>s+sets.reduce((t,x)=>t+(x.weight*x.reps),0),0).toLocaleString()} lbs</span>
+            <div key={date} className="history-day">
+              <div className="history-day-header">
+                <span className="history-day-date">{fmtDate(date)}</span>
+                {(()=>{
+                  const firstSet = Object.values(exMap)[0]?.[0];
+                  const pid = firstSet?.phaseId;
+                  const ph = pid ? (wk.phases.find(p=>p.id===pid)||getPhaseForDate(date,wk)) : getPhaseForDate(date,wk);
+                  return(<span className="history-phase-tag" style={{background:`${ph.color}18`,border:`1px solid ${ph.color}30`,color:ph.color}}>{ph.icon} {ph.short}</span>);
+                })()}
+                <span className="history-day-volume">{Object.entries(exMap).reduce((s,[,sets])=>s+sets.reduce((t,x)=>t+(x.weight*x.reps),0),0).toLocaleString()} lbs</span>
               </div>
-              {notes[date]&&<div style={{fontFamily:"DM Mono",fontSize:"0.6rem",color:"#888",marginBottom:"0.5rem",padding:"0.4rem 0.6rem",background:"#050505",borderRadius:"4px",border:"1px solid #111"}}>📝 {notes[date]}</div>}
+              {notes[date]&&<div className="history-note">📝 {notes[date]}</div>}
               {Object.entries(exMap).map(([ex,sets])=>(
-                <div key={ex} style={{marginBottom:"0.5rem",background:"#050505",border:"1px solid #111",borderRadius:"6px",overflow:"hidden"}}>
-                  <div style={{padding:"0.4rem 0.8rem",borderBottom:"1px solid #0a0a0a",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                    <span style={{fontFamily:"DM Mono",fontSize:"0.65rem",color:"#888"}}>{ex}</span>
-                    {prs[ex]&&<span style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#444"}}>🏆{prs[ex]}lb</span>}
+                <div key={ex} className="history-exercise">
+                  <div className="history-ex-header">
+                    <span className="history-ex-name">{ex}</span>
+                    {prs[ex]&&<span className="history-ex-pr">🏆{prs[ex]}lb</span>}
                   </div>
-                  <div style={{padding:"0.3rem 0.8rem"}}>
+                  <div className="history-sets">
                     {sets.map((s,i)=>(
-                      <div key={i} className="ex-row" style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0.3rem 0",borderBottom:i<sets.length-1?"1px solid #000":"none"}}>
-                        <span style={{fontFamily:"DM Mono",fontSize:"0.65rem",color:"#aaa"}}><span style={{color:"#444"}}>#{i+1}</span> {s.weight}lb × {s.reps}{s.note&&<span style={{color:"#555"}}> · {s.note}</span>}</span>
-                        <button className="del-btn" onClick={()=>deleteSet(s.key,s.idx)} style={{opacity:0,background:"none",border:"none",color:"#662222",fontFamily:"DM Mono",fontSize:"0.6rem",padding:"0 0.2rem",transition:"opacity 0.15s"}}>✕</button>
+                      <div key={i} className="history-set-row">
+                        <span className="history-set-text"><span className="history-set-num">#{i+1}</span> {s.weight}lb × {s.reps}{s.note&&<span className="history-set-note"> · {s.note}</span>}</span>
+                        <button className="del-btn" onClick={()=>deleteSet(s.key,s.idx)}>✕</button>
                       </div>
                     ))}
                   </div>
@@ -594,37 +1019,52 @@ export default function App() {
 
       {/* ══ PROGRESS ═════════════════════════════════════════════════════════ */}
       {view==="progress"&&(
-        <div style={{padding:"1rem", animation:"fadein 0.3s ease"}}>
-          <div style={{fontFamily:"DM Mono",fontSize:"0.52rem",color:"#555",letterSpacing:"0.2em",marginBottom:"0.8rem"}}>PROGRESS TRACKER</div>
-          <select value={progressEx} onChange={e=>setProgressEx(e.target.value)} style={{width:"100%",padding:"0.6rem 0.8rem",background:"#050505",border:"1px solid #111",color:"#aaa",borderRadius:"6px",fontFamily:"DM Mono",fontSize:"0.7rem",marginBottom:"1rem",appearance:"none"}}>
+        <div className="view-container">
+          <div className="section-label">PROGRESS TRACKER</div>
+          <select className="progress-select" value={progressEx} onChange={e=>setProgressEx(e.target.value)}>
             {allExNames.map(n=><option key={n} value={n}>{n}</option>)}
           </select>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"0.5rem",marginBottom:"1rem"}}>
+          <div className="stat-grid">
             {[["BEST",prs[progressEx]?`${prs[progressEx]}lb`:"—"],["SESSIONS",pd.length],["TREND",pd.length>=2?(pd[pd.length-1][1]>=pd[0][1]?"↑ UP":"↓ DOWN"):"—"]].map(([l,v])=>(
-              <div key={l} style={{background:"#050505",border:"1px solid #111",borderRadius:"6px",padding:"0.6rem",textAlign:"center"}}>
-                <div style={{fontFamily:"DM Mono",fontSize:"0.5rem",color:"#555",letterSpacing:"0.15em",marginBottom:"0.2rem"}}>{l}</div>
-                <div style={{fontFamily:"Bebas Neue",fontSize:"1.3rem",color:"#ccc",letterSpacing:"0.05em",lineHeight:1}}>{v}</div>
+              <div key={l} className="stat-card">
+                <div className="stat-label">{l}</div>
+                <div className="stat-value">{v}</div>
               </div>
             ))}
           </div>
-          {pd.length===0?<div style={{textAlign:"center",color:"#333",fontFamily:"DM Mono",fontSize:"0.7rem",padding:"3rem 0"}}>No data for {progressEx} yet</div>:(
-            <div style={{background:"#050505",border:"1px solid #111",borderRadius:"8px",padding:"1rem 0.8rem 0.8rem"}}>
+          {pd.length===0?<div className="empty-state">No data for {progressEx} yet</div>:(
+            <div className="chart-container">
               <svg width="100%" height="150" viewBox="0 0 300 150" style={{overflow:"visible"}}>
-                {[0,.25,.5,.75,1].map(t=>(<line key={t} x1="0" y1={120-t*100} x2="300" y2={120-t*100} stroke="#111" strokeWidth="1"/>))}
-                {pd.length>1&&(<polygon points={[...pd.map(([,v],i)=>{ const x=(i/(pd.length-1))*280+10; const y=120-((v-pdMin)/(pdMax-pdMin||1))*100; return`${x},${y}`; }),`${280+10},120`,`10,120`].join(" ")} fill={`rgba(255,255,255,0.03)`}/>)}
-                {pd.length>1&&(<polyline points={pd.map(([,v],i)=>{ const x=(i/(pd.length-1))*280+10; const y=120-((v-pdMin)/(pdMax-pdMin||1))*100; return`${x},${y}`;}).join(" ")} fill="none" stroke="#666" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>)}
-                {pd.map(([,v],i)=>{ const x=pd.length===1?150:(i/(pd.length-1))*280+10; const y=120-((v-pdMin)/(pdMax-pdMin||1))*100; return(<g key={i}><circle cx={x} cy={y} r="3.5" fill="#000" stroke="#888" strokeWidth="2"/><text x={x} y={y-8} textAnchor="middle" fill="#aaa" fontSize="8" fontFamily="DM Mono">{v}</text></g>);})}
-                {pd.map(([d],i)=>{ const x=pd.length===1?150:(i/(pd.length-1))*280+10; return(<text key={i} x={x} y={140} textAnchor="middle" fill="#444" fontSize="8" fontFamily="DM Mono">{fmtDate(d)}</text>);})}
+                <defs>
+                  <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={PC} stopOpacity="0.15"/>
+                    <stop offset="100%" stopColor={PC} stopOpacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor={PC} stopOpacity="0.5"/>
+                    <stop offset="100%" stopColor={PC} stopOpacity="1"/>
+                  </linearGradient>
+                </defs>
+                {[0,.25,.5,.75,1].map(t=>(<line key={t} x1="0" y1={120-t*100} x2="300" y2={120-t*100} stroke="rgba(255,255,255,0.03)" strokeWidth="1"/>))}
+                {pd.length>1&&(<polygon points={[...pd.map(([,v],i)=>{ const x=(i/(pd.length-1))*280+10; const y=120-((v-pdMin)/(pdMax-pdMin||1))*100; return`${x},${y}`; }),`${280+10},120`,`10,120`].join(" ")} fill="url(#chartGrad)"/>)}
+                {pd.length>1&&(<polyline points={pd.map(([,v],i)=>{ const x=(i/(pd.length-1))*280+10; const y=120-((v-pdMin)/(pdMax-pdMin||1))*100; return`${x},${y}`;}).join(" ")} fill="none" stroke="url(#lineGrad)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>)}
+                {pd.map(([,v],i)=>{ const x=pd.length===1?150:(i/(pd.length-1))*280+10; const y=120-((v-pdMin)/(pdMax-pdMin||1))*100; return(
+                  <g key={i}>
+                    <circle cx={x} cy={y} r="5" fill="var(--bg-root)" stroke={PC} strokeWidth="2"/>
+                    <text x={x} y={y-10} textAnchor="middle" fill="var(--text-primary)" fontSize="9" fontFamily="DM Mono" fontWeight="500">{v}</text>
+                  </g>
+                );})}
+                {pd.map(([d],i)=>{ const x=pd.length===1?150:(i/(pd.length-1))*280+10; return(<text key={i} x={x} y={140} textAnchor="middle" fill="var(--text-tertiary)" fontSize="8" fontFamily="DM Mono">{fmtDate(d)}</text>);})}
               </svg>
             </div>
           )}
           {Object.keys(prs).length>0&&(
-            <div style={{marginTop:"1.5rem"}}>
-              <div style={{fontFamily:"DM Mono",fontSize:"0.52rem",color:"#555",letterSpacing:"0.2em",marginBottom:"0.6rem"}}>ALL PRs 🏆</div>
+            <div className="pr-list">
+              <div className="section-label">ALL PRs 🏆</div>
               {Object.entries(prs).sort((a,b)=>b[1]-a[1]).map(([ex,w])=>(
-                <div key={ex} style={{display:"flex",justifyContent:"space-between",padding:"0.5rem 0.8rem",background:"#050505",border:"1px solid #111",borderRadius:"6px",marginBottom:"0.3rem"}}>
-                  <span style={{fontFamily:"DM Mono",fontSize:"0.65rem",color:"#888"}}>{ex}</span>
-                  <span style={{fontFamily:"Bebas Neue",fontSize:"1rem",color:"#ccc",letterSpacing:"0.05em"}}>{w} lbs</span>
+                <div key={ex} className="pr-item">
+                  <span className="pr-item-name">{ex}</span>
+                  <span className="pr-item-value">{w} lbs</span>
                 </div>
               ))}
             </div>
@@ -634,51 +1074,134 @@ export default function App() {
 
       {/* ══ LIBRARY & WORKSPACES ═══════════════════════════════════════════ */}
       {view==="library"&&(
-        <div style={{padding:"1rem", animation:"fadein 0.3s ease"}}>
+        <div className="view-container">
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:"1rem"}}>
-            <div style={{fontFamily:"Bebas Neue",fontSize:"1.6rem",color:"#fff",letterSpacing:"0.05em"}}>WORKSPACE LIBRARY</div>
+            <div className="library-title">WORKSPACE LIBRARY</div>
           </div>
           
-          <div style={{fontFamily:"DM Mono",fontSize:"0.52rem",color:"#555",letterSpacing:"0.2em",marginBottom:"0.6rem"}}>APP SETTINGS</div>
-          <div style={{background:"#050505",border:"1px solid #111",borderRadius:"6px",padding:"0.8rem",marginBottom:"1.5rem",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-            <div>
-              <div style={{fontFamily:"DM Sans",fontSize:"0.85rem",color:"#aaa",marginBottom:"0.1rem"}}>Audio Coaching</div>
-              <div style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#555"}}>Speaks rest timers and PRs aloud via device TTS</div>
+          {/* THIS WEEK'S REGIME */}
+          <div className="section-label">THIS WEEK'S REGIME</div>
+          <div className="regime-card">
+            {phaseIsNewWeek ? (
+              <div className="regime-new-week-prompt">
+                <span className="regime-prompt-icon">📅</span>
+                <span>New week — set your regime:</span>
+              </div>
+            ) : (
+              <div className="regime-locked-row">
+                <span className="regime-locked-label">Week {currentISOWeek} · Locked</span>
+                {!showPhaseOverride && (
+                  <button className="regime-override-btn" onClick={()=>setShowPhaseOverride(true)}>
+                    Override ↗
+                  </button>
+                )}
+              </div>
+            )}
+            <div className="regime-pills">
+              {wk.phases.map(p => {
+                const isActive = phase.id === p.id;
+                const canChange = phaseIsNewWeek || showPhaseOverride;
+                return (
+                  <button
+                    key={p.id}
+                    className={`regime-pill ${isActive ? "active" : ""} ${!canChange ? "locked" : ""}`}
+                    style={isActive ? {borderColor:p.color, color:p.color, background:`${p.color}15`} : {}}
+                    onClick={() => {
+                      if (!canChange) return;
+                      setWorkspaces(prev => prev.map(w => w.id === wk.id
+                        ? {...w, currentPhaseId: p.id, phaseWeek: currentISOWeek}
+                        : w
+                      ));
+                      setShowPhaseOverride(false);
+                      showToast(`${p.icon} ${p.name} set for week ${currentISOWeek}`);
+                    }}
+                  >
+                    {p.icon} {p.short}
+                  </button>
+                );
+              })}
             </div>
-            <button onClick={()=>{
+            {showPhaseOverride && (
+              <div className="regime-override-warning">
+                ⚠ Overriding mid-week — new phase applies immediately
+                <button className="regime-cancel-btn" onClick={()=>setShowPhaseOverride(false)}>Cancel</button>
+              </div>
+            )}
+            <div className="regime-phase-desc">{phase.description}</div>
+          </div>
+
+          {/* WEEKLY SPLIT */}
+          <div className="section-label" style={{marginTop:"1.1rem"}}>WEEKLY SPLIT</div>
+          <div className="split-toggle-row">
+            {[["5day","5 DAY · PPL + Cardio"],["3day","3 DAY · PPL Only"]].map(([key,label])=>(
+              <button
+                key={key}
+                className={`split-btn ${(wk.splitType||"5day")===key?"active":""}`}
+                onClick={()=>{
+                  setWorkspaces(prev=>prev.map(w=>w.id===wk.id?{...w,splitType:key}:w));
+                  showToast(`Switched to ${label}`);
+                }}
+              >{label}</button>
+            ))}
+          </div>
+
+          <div className="section-label" style={{marginTop:"1.1rem"}}>APP SETTINGS</div>
+          <div className="settings-card" style={{marginBottom:"0.5rem"}}>
+            <div>
+              <div className="settings-label">Theme</div>
+              <div className="settings-desc">{darkMode ? "Dark mode — easy on the eyes" : "Light mode — bright gym conditions"}</div>
+            </div>
+            <button
+              id="theme-toggle-btn"
+              className="theme-toggle-btn"
+              onClick={() => setDarkMode(d => !d)}
+              aria-label="Toggle dark/light mode"
+            >
+              <span className="theme-toggle-icon">{darkMode ? "🌙" : "☀️"}</span>
+              <span className="theme-toggle-track">
+                <span className={`theme-toggle-thumb ${darkMode ? "dark" : "light"}`} />
+              </span>
+            </button>
+          </div>
+          <div className="settings-card">
+            <div>
+              <div className="settings-label">Audio Coaching</div>
+              <div className="settings-desc">Speaks rest timers and PRs aloud via device TTS</div>
+            </div>
+            <button className={`toggle-switch ${voiceCoaching?"on":"off"}`} onClick={()=>{
               setVoiceCoaching(!voiceCoaching);
               if(!voiceCoaching) speak("Audio coaching enabled. Let's get to work.", true);
-            }} style={{background:voiceCoaching?"#27AE60":"#111",border:"none",borderRadius:"100px",width:"44px",height:"24px",position:"relative",transition:"all 0.2s"}}>
-              <div style={{position:"absolute",top:"2px",left:voiceCoaching?"22px":"2px",width:"20px",height:"20px",background:"#fff",borderRadius:"50%",transition:"all 0.2s"}}/>
+            }}>
+              <div className="toggle-knob"/>
             </button>
           </div>
 
-          <div style={{fontFamily:"DM Mono",fontSize:"0.52rem",color:"#555",letterSpacing:"0.2em",marginBottom:"0.6rem"}}>YOUR ROUTINES</div>
+          <div className="section-label">YOUR ROUTINES</div>
           {workspaces.map(w => (
-            <div key={w.id} onClick={()=>setActiveWkId(w.id)} style={{background:"#050505",border:`1px solid ${w.id===activeWkId?"#27AE6050":"#111"}`,borderRadius:"6px",padding:"1rem",marginBottom:"0.6rem",cursor:"pointer",position:"relative",overflow:"hidden"}}>
-              {w.id===activeWkId && <div style={{position:"absolute",left:0,top:0,bottom:0,width:"3px",background:"#27AE60"}}/>}
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:"0.3rem"}}>
-                <span style={{fontFamily:"DM Sans",fontSize:"0.9rem",color:w.id===activeWkId?"#27AE60":"#aaa",fontWeight:600}}>{w.name}</span>
-                {w.id===activeWkId && <span style={{fontFamily:"DM Mono",fontSize:"0.5rem",color:"#27AE60",border:"1px solid #27AE6030",background:"#27AE6010",padding:"0.1rem 0.3rem",borderRadius:"4px"}}>ACTIVE</span>}
+            <div key={w.id} className={`workspace-card ${w.id===activeWkId?"active":""}`} onClick={()=>setActiveWkId(w.id)}>
+              {w.id===activeWkId && <div className="workspace-accent"/>}
+              <div className="workspace-header">
+                <span className={`workspace-name ${w.id===activeWkId?"active":"inactive"}`}>{w.name}</span>
+                {w.id===activeWkId && <span className="active-badge">ACTIVE</span>}
               </div>
-              <div style={{fontFamily:"DM Mono",fontSize:"0.6rem",color:"#666",marginBottom:"0.5rem"}}>{w.description}</div>
-              <div style={{display:"flex",gap:"0.4rem"}}>
-                <span style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#444",background:"#000",border:"1px solid #111",padding:"0.15rem 0.4rem",borderRadius:"4px"}}>{w.days.length} Days</span>
-                <span style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#444",background:"#000",border:"1px solid #111",padding:"0.15rem 0.4rem",borderRadius:"4px"}}>{w.phases.length} Phases</span>
+              <div className="workspace-desc">{w.description}</div>
+              <div className="workspace-tags">
+                <span className="workspace-tag">{w.days.length} Days</span>
+                <span className="workspace-tag">{w.phases.length} Phases</span>
               </div>
             </div>
           ))}
           
-          <div style={{display:"flex",gap:"0.5rem",marginTop:"0.5rem"}}>
-            <button onClick={()=>{
+          <div className="library-actions">
+            <button className="library-action-btn" onClick={()=>{
               const clone = JSON.parse(JSON.stringify(wk));
               clone.id = "wk_" + Date.now();
               clone.name = clone.name + " (Copy)";
               setWorkspaces(prev => [...prev, clone]);
               setActiveWkId(clone.id);
               showToast("Workspace duplicated");
-            }} style={{flex:1,padding:"0.6rem 0.2rem",background:"transparent",border:"1px solid #111",borderRadius:"6px",color:"#888",fontFamily:"DM Mono",fontSize:"0.6rem",letterSpacing:"0.05em",transition:"all 0.15s"}}>⎘ CLONE</button>
-            <button onClick={()=>{
+            }}>⎘ CLONE</button>
+            <button className="library-action-btn" onClick={()=>{
               const fresh = JSON.parse(JSON.stringify(DEFAULT_WORKSPACE));
               fresh.id = "wk_" + Date.now();
               fresh.name = "New 8-Week Cycle";
@@ -686,18 +1209,29 @@ export default function App() {
               setWorkspaces(prev => [...prev, fresh]);
               setActiveWkId(fresh.id);
               showToast("New 8-Week Cycle started!");
-            }} style={{flex:1,padding:"0.6rem 0.2rem",background:"transparent",border:"1px solid #111",borderRadius:"6px",color:"#888",fontFamily:"DM Mono",fontSize:"0.6rem",letterSpacing:"0.05em",transition:"all 0.15s"}}>🔄 NEW CYCLE</button>
-            <button onClick={()=>setShowImport(true)} style={{flex:1,padding:"0.6rem 0.2rem",background:"transparent",border:"1px dashed #333",borderRadius:"6px",color:"#666",fontFamily:"DM Mono",fontSize:"0.6rem",letterSpacing:"0.05em",transition:"all 0.15s"}}>+ IMPORT</button>
+            }}>🔄 NEW CYCLE</button>
+            <button className="library-action-btn import" onClick={()=>setShowImport(true)}>+ IMPORT</button>
+            <button className="library-action-btn export" onClick={()=>{
+              const payload={exportedAt:new Date().toISOString(),logs,prs,notes,workspaces};
+              const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+              const url=URL.createObjectURL(blob);
+              const a=document.createElement("a");
+              a.href=url;
+              a.download=`lifts_backup_${new Date().toISOString().split("T")[0]}.json`;
+              document.body.appendChild(a); a.click(); document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+              showToast("📁 Backup downloaded");
+            }}>⬇ EXPORT</button>
           </div>
 
           {showImport && (
-            <div style={{marginTop:"1rem",background:"#050505",border:"1px solid #111",borderRadius:"6px",padding:"0.8rem"}}>
-              <div style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#555",marginBottom:"0.5rem",letterSpacing:"0.15em"}}>PASTE WORKSPACE JSON</div>
-              <textarea placeholder='{"id": "custom", "name": "...", "days": []}' value={importText} onChange={e=>setImportText(e.target.value)} rows={4} style={{width:"100%",background:"#000",border:"1px solid #222",borderRadius:"4px",color:"#888",fontFamily:"DM Mono",fontSize:"0.6rem",padding:"0.5rem",marginBottom:"0.5rem",resize:"none"}}/>
-              {importError && <div style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#E74C3C",marginBottom:"0.5rem"}}>{importError}</div>}
-              <div style={{display:"flex",gap:"0.5rem"}}>
-                <button onClick={()=>{setShowImport(false);setImportError("");setImportText("");}} style={{flex:1,padding:"0.6rem",background:"#111",border:"none",borderRadius:"4px",color:"#888",fontFamily:"DM Mono",fontSize:"0.6rem"}}>CANCEL</button>
-                <button onClick={()=>{
+            <div className="import-panel">
+              <div className="import-label">PASTE WORKSPACE JSON</div>
+              <textarea className="import-textarea" placeholder='{"id": "custom", "name": "...", "days": []}' value={importText} onChange={e=>setImportText(e.target.value)} rows={4}/>
+              {importError && <div className="import-error">{importError}</div>}
+              <div className="import-actions">
+                <button className="import-cancel-btn" onClick={()=>{setShowImport(false);setImportError("");setImportText("");}}>CANCEL</button>
+                <button className="import-confirm-btn" onClick={()=>{
                   try {
                     const parsed = JSON.parse(importText);
                     if(!parsed.id || !parsed.days) throw new Error("Invalid workspace format");
@@ -710,7 +1244,7 @@ export default function App() {
                   } catch(e) {
                     setImportError("Invalid JSON format. Check for missing quotes or brackets.");
                   }
-                }} style={{flex:1,padding:"0.6rem",background:"#27AE6020",border:"1px solid #27AE6050",borderRadius:"4px",color:"#27AE60",fontFamily:"DM Mono",fontSize:"0.6rem",letterSpacing:"0.1em"}}>IMPORT</button>
+                }}>IMPORT</button>
               </div>
             </div>
           )}
@@ -720,26 +1254,25 @@ export default function App() {
 
       {/* ══ RECOVER (STRETCH & NUTRITION) ════════════════════════════════════ */}
       {view==="stretch"&&(
-        <div style={{padding:"1rem",animation:"fadein 0.3s ease"}}>
+        <div className="view-container">
           {/* NUTRITION SECTION */}
-          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"0.8rem"}}>
-            <div style={{fontFamily:"DM Mono",fontSize:"0.52rem",color:"#555",letterSpacing:"0.2em"}}>NUTRITION TIMING</div>
-            <button className="time-toggle" onClick={()=>setSessionTime(t=>t==="morning"?"evening":"morning")}
-              style={{display:"flex",alignItems:"center",gap:"0.25rem",background:sessionTime==="morning"?"rgba(245,200,66,0.08)":"rgba(90,120,200,0.08)",border:`1px solid ${sessionTime==="morning"?"rgba(245,200,66,0.25)":"rgba(90,120,200,0.25)"}`,borderRadius:"100px",padding:"0.25rem 0.5rem",fontSize:"0.75rem",color:sessionTime==="morning"?"#f5c842":"#5a78c8"}}>
+          <div className="recover-header">
+            <div className="section-label" style={{marginBottom:0}}>NUTRITION TIMING</div>
+            <button className={`time-toggle-btn ${sessionTime}`} onClick={()=>setSessionTime(t=>t==="morning"?"evening":"morning")}>
               {sessionTime==="morning"?"☀️ Morning":"🌙 Evening"}
             </button>
           </div>
           {(()=>{
             const nd = NUTRITION_DATA[phase.id];
             return(
-              <div style={{background:`${nd.color}08`,border:`1px solid ${nd.color}25`,borderRadius:"8px",padding:"1rem",marginBottom:"1.5rem",position:"relative",overflow:"hidden"}}>
+              <div className="nutrition-card" style={{background:`${nd.color}0a`,border:`1px solid ${nd.color}33`}}>
                 <div style={{position:"absolute",top:0,left:0,right:0,height:"3px",background:`linear-gradient(90deg,${nd.color},transparent)`}}/>
-                <div style={{fontFamily:"Bebas Neue",fontSize:"1.3rem",color:nd.color,letterSpacing:"0.05em",marginBottom:"0.6rem"}}>{nd.phase}</div>
-                <div style={{display:"grid",gap:"0.5rem"}}>
+                <div className="nutrition-title" style={{color:nd.color}}>{nd.phase}</div>
+                <div style={{display:"grid",gap:"0.45rem"}}>
                   {[["DEFICIT",nd.deficit],["TRAINING DAYS",nd.trainingDays],[`PRE (${sessionTime.toUpperCase()})`,nd.preWorkout[sessionTime]],["POST",nd.postWorkout]].map(([l,v])=>(
-                    <div key={l} style={{background:"#000",border:"1px solid #111",borderRadius:"4px",padding:"0.5rem 0.6rem"}}>
-                      <div style={{fontFamily:"DM Mono",fontSize:"0.5rem",color:`${nd.color}55`,letterSpacing:"0.15em",marginBottom:"0.15rem"}}>{l}</div>
-                      <div style={{fontFamily:"DM Mono",fontSize:"0.65rem",color:"#aaa"}}>{v}</div>
+                    <div key={l} className="nutrition-item">
+                      <div className="nutrition-item-label" style={{color:`${nd.color}88`}}>{l}</div>
+                      <div className="nutrition-item-value">{v}</div>
                     </div>
                   ))}
                 </div>
@@ -748,83 +1281,267 @@ export default function App() {
           })()}
 
           {/* STRETCHING SECTION */}
-          <div style={{fontFamily:"DM Mono",fontSize:"0.52rem",color:"#555",letterSpacing:"0.2em",marginBottom:"0.8rem"}}>STRETCHING PROTOCOL</div>
-          <div style={{display:"flex",gap:"0.4rem",overflowX:"auto",paddingBottom:"0.5rem",scrollbarWidth:"none",marginBottom:"0.6rem"}}>
+          <div className="section-label">STRETCHING PROTOCOL</div>
+          <div className="stretch-pills">
             {[["warmup","🔥 WARMUP"],["post","🧊 POST"],["filler","🧘 FILLER"],["evening","🌙 EVENING"]].map(([k,l])=>(
-              <button key={k} onClick={()=>setStretchCat(k)} style={{flexShrink:0,padding:"0.4rem 0.6rem",borderRadius:"100px",border:`1px solid ${stretchCat===k?"#27AE6040":"#111"}`,background:stretchCat===k?"rgba(39,174,96,0.08)":"#050505",color:stretchCat===k?"#27AE60":"#555",fontFamily:"DM Mono",fontSize:"0.6rem",letterSpacing:"0.06em"}}>{l}</button>
+              <button key={k} className={`stretch-pill ${stretchCat===k?"active":""}`} onClick={()=>setStretchCat(k)}>{l}</button>
             ))}
           </div>
 
           {/* WARMUP */}
           {stretchCat==="warmup"&&(
             <div>
-              <div style={{fontFamily:"DM Mono",fontSize:"0.5rem",color:"#444",letterSpacing:"0.15em",marginBottom:"0.5rem"}}>UNIVERSAL (ALL SESSIONS)</div>
-              {STRETCH_DYNAMIC_WARMUP.universal.map(s=>(<StretchRow key={s.name} s={s}/>))}
+              <div className="section-label" style={{fontSize:"0.48rem"}}>UNIVERSAL (ALL SESSIONS)</div>
+              {STRETCH_DYNAMIC_WARMUP.universal.map(s=>(<StretchRow key={s.name} s={s} onPlayGif={()=>{const cn=cleanExName(s.name); setImageFailed(false); setActiveGif({name:cn,url:getGifUrl(cn,gifMap)});}}/>))}
             </div>
           )}
 
           {/* POST-SESSION */}
           {stretchCat==="post"&&(
             <div>
-              <div style={{display:"flex",gap:"0.4rem",marginBottom:"0.8rem"}}>
+              <div style={{display:"flex",gap:"0.4rem",marginBottom:"0.85rem"}}>
                 {[["push","Push"],["pull","Pull"],["legs","Legs"]].map(([k,l])=>(
-                  <button key={k} onClick={()=>setActiveDay(k==="push"?"mon":k==="pull"?"wed":"fri")} style={{flex:1,padding:"0.4rem",borderRadius:"4px",border:`1px solid ${dayStretchType===k?"#27AE6030":"#111"}`,background:dayStretchType===k?"rgba(39,174,96,0.08)":"#050505",color:dayStretchType===k?"#27AE60":"#555",fontFamily:"DM Mono",fontSize:"0.6rem"}}>{l}</button>
+                  <button key={k} className={`stretch-pill ${dayStretchType===k?"active":""}`} onClick={()=>setActiveDay(k==="push"?"mon":k==="pull"?"wed":"fri")} style={{flex:1}}>{l}</button>
                 ))}
               </div>
               {STRETCH_POST_SESSION[dayStretchType]&&(
                 <>
-                  <div style={{fontFamily:"DM Mono",fontSize:"0.5rem",color:"#444",letterSpacing:"0.15em",marginBottom:"0.5rem"}}>{STRETCH_POST_SESSION[dayStretchType].label.toUpperCase()}</div>
-                  {STRETCH_POST_SESSION[dayStretchType].stretches.map(s=>(<StretchRow key={s.name} s={s} showHold/>))}
+                  <div className="section-label" style={{fontSize:"0.48rem"}}>{STRETCH_POST_SESSION[dayStretchType].label.toUpperCase()}</div>
+                  {STRETCH_POST_SESSION[dayStretchType].stretches.map(s=>(<StretchRow key={s.name} s={s} showHold onPlayGif={()=>{const cn=cleanExName(s.name); setImageFailed(false); setActiveGif({name:cn,url:getGifUrl(cn,gifMap)});}}/>))}
                 </>
               )}
             </div>
           )}
 
-          {stretchCat==="filler"&&(<div>{STRETCH_FILLER.stretches.map(s=>(<StretchRow key={s.name} s={s} showHold/>))}</div>)}
-          {stretchCat==="evening"&&(<div>{STRETCH_EVENING.stretches.map(s=>(<StretchRow key={s.name} s={s} showHold/>))}</div>)}
+          {stretchCat==="filler"&&(<div>{STRETCH_FILLER.stretches.map(s=>(<StretchRow key={s.name} s={s} showHold onPlayGif={()=>{const cn=cleanExName(s.name); setImageFailed(false); setActiveGif({name:cn,url:getGifUrl(cn,gifMap)});}}/>))}</div>)}
+          {stretchCat==="evening"&&(<div>{STRETCH_EVENING.stretches.map(s=>(<StretchRow key={s.name} s={s} showHold onPlayGif={()=>{const cn=cleanExName(s.name); setImageFailed(false); setActiveGif({name:cn,url:getGifUrl(cn,gifMap)});}}/>))}</div>)}
         </div>
       )}
 
       {/* ══ STICKY REST TIMER & BOTTOM NAV ═══════════════════════════════════ */}
       {restActive&&restTimer!==null&&(
-        <div onClick={stopRest} className="rest-pulse" style={{position:"fixed",bottom:"80px",left:"50%",transform:"translateX(-50%)",display:"flex",alignItems:"center",gap:"0.6rem",background:"rgba(245,164,66,0.15)",border:"1px solid rgba(245,164,66,0.4)",borderRadius:"100px",padding:"0.5rem 1rem",cursor:"pointer",backdropFilter:"blur(8px)",zIndex:110}}>
-          <span style={{fontFamily:"Bebas Neue",fontSize:"1.4rem",color:"#f5a442",letterSpacing:"0.05em",lineHeight:1}}>⏱ {Math.floor(restTimer/60)}:{String(restTimer%60).padStart(2,"0")}</span>
-          <span style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#8a6428"}}>TAP TO SKIP</span>
+        <div className="rest-timer-overlay" onClick={stopRest}>
+          <RestTimerRing progress={restTotal > 0 ? restTimer / restTotal : 0} />
+          <span className="rest-timer-text">⏱ {Math.floor(restTimer/60)}:{String(restTimer%60).padStart(2,"0")}</span>
+          <div className="rest-preset-row" onClick={e=>e.stopPropagation()}>
+            <button className="rest-preset-btn" onClick={()=>setRestTimer(t=>Math.max(0,t-30))}>−30s</button>
+            <button className="rest-preset-btn" onClick={()=>setRestTimer(t=>t+30)}>+30s</button>
+            <button className="rest-preset-btn" onClick={()=>setRestTimer(t=>t+60)}>+60s</button>
+          </div>
+          <span className="rest-timer-hint">TAP TO SKIP</span>
         </div>
       )}
 
-      {toast&&<div className="toast" style={{position:"fixed",top:"80px",left:"50%",transform:"translateX(-50%)",background:"#0a2015",border:"1px solid #27AE60",color:"#27AE60",fontFamily:"DM Mono",fontSize:"0.65rem",letterSpacing:"0.1em",padding:"0.5rem 1.2rem",borderRadius:"100px",zIndex:200,whiteSpace:"nowrap"}}>{toast}</div>}
+      {toast&&<div className="toast">{toast}</div>}
 
       {/* BOTTOM NAVIGATION BAR */}
-      <div style={{position:"fixed",bottom:0,left:0,right:0,height:"65px",background:"rgba(5,5,5,0.9)",backdropFilter:"blur(12px)",borderTop:"1px solid #1a1a1a",display:"flex",justifyContent:"space-around",alignItems:"center",zIndex:100,paddingBottom:"env(safe-area-inset-bottom)"}}>
+      <div className="bottom-nav">
         {NAV_ITEMS.map(nav => (
-          <button key={nav.id} onClick={()=>{setView(nav.id); vibrate(10);}} className={`bottom-nav-btn ${view===nav.id?"active":""}`}>
-            <span style={{fontSize:"1.2rem",marginBottom:"0.1rem",opacity:view===nav.id?1:0.5}}>{nav.icon}</span>
-            <span style={{fontFamily:"DM Mono",fontSize:"0.45rem",letterSpacing:"0.1em",color:view===nav.id?PC:"#555"}}>{nav.label}</span>
+          <button key={nav.id} onClick={()=>{setView(nav.id); setShowPhase(false); vibrate(10);}} className={`nav-btn ${view===nav.id?"active":""}`}>
+            {NavIcons[nav.icon]}
+            <span className="nav-label">{nav.label}</span>
           </button>
         ))}
       </div>
 
+      {showSummary&&(<SessionSummary data={showSummary} onClose={()=>setShowSummary(null)}/>)}
+
       {/* GIF Modal */}
       {activeGif && (
-        <div style={{position:"fixed",top:0,left:0,width:"100vw",height:"100vh",background:"rgba(0,0,0,0.85)",backdropFilter:"blur(5px)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:10000,flexDirection:"column",padding:"1rem"}} onClick={() => setActiveGif(null)}>
-          <div style={{color:"#FFF",fontFamily:"DM Mono",fontSize:"0.8rem",letterSpacing:"0.1em",marginBottom:"1rem",textTransform:"uppercase",textAlign:"center"}}>{activeGif.name}</div>
+        <div className="gif-modal-backdrop" onClick={() => setActiveGif(null)}>
+          <div className="gif-modal-title">{activeGif.name}</div>
           
           {activeGif.url && !imageFailed ? (
-            <img src={activeGif.url} alt={activeGif.name} onError={() => setImageFailed(true)} style={{width:"100%",maxWidth:"400px",borderRadius:"12px",border:"1px solid #333",marginBottom:"1rem"}} />
+            <img className="gif-modal-img" src={activeGif.url} alt={activeGif.name} onError={() => setImageFailed(true)} />
           ) : (
-            <div style={{background:"#111",padding:"2rem",borderRadius:"12px",border:"1px solid #333",textAlign:"center",maxWidth:"400px",marginBottom:"1rem",width:"100%"}}>
-              <div style={{fontSize:"2rem",marginBottom:"1rem"}}>🤷‍♂️</div>
-              <div style={{color:"#aaa",fontFamily:"DM Sans",fontSize:"0.9rem"}}>No GIF found in the dataset for this exercise.</div>
+            <div className="gif-modal-fallback">
+              <div className="gif-modal-fallback-icon">🤷‍♂️</div>
+              <div className="gif-modal-fallback-text">No GIF found in the dataset for this exercise.</div>
             </div>
           )}
 
-          <div style={{display:"flex",gap:"0.5rem",justifyContent:"center",width:"100%",maxWidth:"400px"}}>
-            <a href={`https://www.google.com/search?q=${encodeURIComponent(activeGif.name + " exercise gif")}&tbm=isch`} target="_blank" rel="noreferrer" style={{flex:1,textAlign:"center",background:"#1e2a38",border:"1px solid #3498DB",color:"#3498DB",padding:"0.8rem",borderRadius:"8px",textDecoration:"none",fontFamily:"DM Mono",fontSize:"0.75rem",letterSpacing:"0.05em",fontWeight:600}} onClick={e=>e.stopPropagation()}>GOOGLE GIF</a>
-            <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(activeGif.name + " exercise form")}`} target="_blank" rel="noreferrer" style={{flex:1,textAlign:"center",background:"#3a1c1c",border:"1px solid #E74C3C",color:"#E74C3C",padding:"0.8rem",borderRadius:"8px",textDecoration:"none",fontFamily:"DM Mono",fontSize:"0.75rem",letterSpacing:"0.05em",fontWeight:600}} onClick={e=>e.stopPropagation()}>YOUTUBE</a>
+          <div className="gif-modal-actions">
+            <a className="gif-modal-link google" href={`https://www.google.com/search?q=${encodeURIComponent(activeGif.name + " exercise gif")}&tbm=isch`} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()}>GOOGLE GIF</a>
+            <a className="gif-modal-link youtube" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(activeGif.name + " exercise form")}`} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()}>YOUTUBE</a>
           </div>
 
-          <div style={{color:"#888",fontFamily:"DM Mono",fontSize:"0.6rem",marginTop:"1.5rem",letterSpacing:"0.1em"}}>TAP ANYWHERE TO CLOSE</div>
+          <div className="gif-modal-close-hint">TAP ANYWHERE TO CLOSE</div>
+        </div>
+      )}
+
+      {/* ══ UNIVERSAL TIMER FAB ══════════════════════════════════════════════════ */}
+      <button
+        id="universal-timer-fab"
+        className={`timer-fab ${timerIsActive ? "active" : ""} ${showTimer ? "open" : ""}`}
+        onClick={() => setShowTimer(v => !v)}
+        aria-label="Universal timer"
+        style={{"--phase-color": PC}}
+      >
+        {timerIsActive ? (
+          <span className="timer-fab-live">
+            {swRunning ? fmtMs(swMs).slice(0,5) :
+             cdRunning ? fmtSecs(cdRemaining) :
+             ivRunning ? fmtSecs(ivRemaining) : "⏱"}
+          </span>
+        ) : (
+          <svg className="timer-fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <polyline points="12 7 12 12 15 15"/>
+            <line x1="9" y1="2" x2="15" y2="2"/>
+          </svg>
+        )}
+      </button>
+
+      {/* ══ UNIVERSAL TIMER SHEET ════════════════════════════════════════════════ */}
+      {showTimer && (
+        <div className="timer-sheet-overlay" onClick={e => { if(e.target===e.currentTarget) setShowTimer(false); }}>
+          <div className="timer-sheet">
+            <div className="timer-sheet-handle"/>
+
+            {/* Mode tabs */}
+            <div className="timer-tabs">
+              {[["stopwatch","STOPWATCH"],["countdown","COUNTDOWN"],["interval","INTERVAL"]].map(([id,lbl]) => (
+                <button key={id} className={`timer-tab ${timerTab===id?"active":""}`} onClick={() => setTimerTab(id)}>{lbl}</button>
+              ))}
+            </div>
+
+            {/* ── STOPWATCH ─────────────────────────── */}
+            {timerTab === "stopwatch" && (
+              <div className="timer-panel">
+                <div className="timer-display">{fmtMs(swMs)}</div>
+                <div className="timer-actions">
+                  <button className="timer-btn secondary" onClick={swRunning ? swPause : swStart}>
+                    {swRunning ? "⏸ PAUSE" : swMs > 0 ? "▶ RESUME" : "▶ START"}
+                  </button>
+                  {swRunning && <button className="timer-btn ghost" onClick={swLap}>LAP</button>}
+                  {!swRunning && swMs > 0 && <button className="timer-btn ghost" onClick={swReset}>RESET</button>}
+                </div>
+                {swLaps.length > 0 && (
+                  <div className="timer-laps">
+                    {[...swLaps].reverse().map((lap, i) => {
+                      const idx = swLaps.length - i;
+                      const prev = swLaps[swLaps.length - i - 2] ?? 0;
+                      return (
+                        <div key={i} className="timer-lap-row">
+                          <span className="timer-lap-num">Lap {idx}</span>
+                          <span className="timer-lap-split">{fmtMs(lap - prev)}</span>
+                          <span className="timer-lap-total">{fmtMs(lap)}</span>
+                        </div>
+                      );
+                    })}
+                    {swMs > (swLaps[swLaps.length-1]??0) && (
+                      <div className="timer-lap-row current">
+                        <span className="timer-lap-num">Lap {swLaps.length+1} ·</span>
+                        <span className="timer-lap-split">{fmtMs(swMs - (swLaps[swLaps.length-1]??0))}</span>
+                        <span className="timer-lap-total">{fmtMs(swMs)}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ── COUNTDOWN ─────────────────────────── */}
+            {timerTab === "countdown" && (
+              <div className="timer-panel">
+                <div className={`timer-display ${cdRemaining <= 10 && cdRunning ? "urgent" : ""}`}>
+                  {fmtSecs(cdRemaining)}
+                </div>
+                {/* Progress arc */}
+                <div className="timer-cd-progress">
+                  <svg viewBox="0 0 100 6" className="timer-cd-bar">
+                    <rect x="0" y="1" width="100" height="4" rx="2" className="timer-cd-bar-bg"/>
+                    <rect x="0" y="1" width={cdTarget > 0 ? (cdRemaining/cdTarget)*100 : 0} height="4" rx="2" className="timer-cd-bar-fill"/>
+                  </svg>
+                </div>
+                {/* Phase preset */}
+                {PHASE_PRESETS[phase.id] > 0 && (
+                  <button className="timer-phase-preset" onClick={() => cdSetTarget(PHASE_PRESETS[phase.id])}>
+                    {phase.icon} {phase.short} rest · {fmtSecs(PHASE_PRESETS[phase.id])}
+                  </button>
+                )}
+                {/* Quick presets */}
+                <div className="timer-presets">
+                  {[30,60,90,120,180,240,300,600,1200].map(s => (
+                    <button key={s} className={`timer-preset-btn ${cdTarget===s && !cdRunning ? "active" : ""}`} onClick={() => cdSetTarget(s)}>
+                      {s < 60 ? `${s}s` : `${s/60}m`}
+                    </button>
+                  ))}
+                </div>
+                <div className="timer-actions">
+                  <button className="timer-btn secondary" onClick={() => cdRunning ? cdPause() : cdStart()}>
+                    {cdRunning ? "⏸ PAUSE" : cdRemaining <= 0 ? "↩ RESTART" : cdRemaining < cdTarget ? "▶ RESUME" : "▶ START"}
+                  </button>
+                  {!cdRunning && <button className="timer-btn ghost" onClick={() => cdSetTarget(cdTarget)}>RESET</button>}
+                </div>
+              </div>
+            )}
+
+            {/* ── INTERVAL ──────────────────────────── */}
+            {timerTab === "interval" && (
+              <div className="timer-panel">
+                {/* Phase label + time */}
+                <div className={`timer-iv-phase-label ${ivPhaseT}`}>{ivRunning || ivRound > 1 ? ivPhaseT.toUpperCase() : "READY"}</div>
+                <div className="timer-display">{fmtSecs(ivRemaining)}</div>
+                <div className="timer-iv-round">Round {ivRound} / {ivRounds}</div>
+                {/* Round dots */}
+                <div className="timer-iv-dots">
+                  {Array.from({length: ivRounds}).map((_,i) => (
+                    <div key={i} className={`timer-iv-dot ${i < ivRound-1 ? "done" : i === ivRound-1 ? "current" : ""}`}/>
+                  ))}
+                </div>
+                {/* Config (only when stopped) */}
+                {!ivRunning && (
+                  <div className="timer-iv-config">
+                    <div className="timer-iv-cfg-row">
+                      <span className="timer-iv-cfg-lbl">WORK</span>
+                      <div className="timer-iv-cfg-ctrl">
+                        <button onClick={() => { const v=Math.max(5,ivWork-5); setIvWork(v); setIvRemaining(v); }}>–</button>
+                        <span>{fmtSecs(ivWork)}</span>
+                        <button onClick={() => setIvWork(v => Math.min(300,v+5))}>+</button>
+                      </div>
+                    </div>
+                    <div className="timer-iv-cfg-row">
+                      <span className="timer-iv-cfg-lbl">REST</span>
+                      <div className="timer-iv-cfg-ctrl">
+                        <button onClick={() => setIvRest(v => Math.max(5,v-5))}>–</button>
+                        <span>{fmtSecs(ivRest)}</span>
+                        <button onClick={() => setIvRest(v => Math.min(300,v+5))}>+</button>
+                      </div>
+                    </div>
+                    <div className="timer-iv-cfg-row">
+                      <span className="timer-iv-cfg-lbl">ROUNDS</span>
+                      <div className="timer-iv-cfg-ctrl">
+                        <button onClick={() => setIvRounds(v => Math.max(1,v-1))}>–</button>
+                        <span>{ivRounds}</span>
+                        <button onClick={() => setIvRounds(v => Math.min(20,v+1))}>+</button>
+                      </div>
+                    </div>
+                    {/* HIIT presets */}
+                    <div className="timer-presets" style={{marginTop:"0.5rem"}}>
+                      {[
+                        {label:"Tabata",w:20,r:10,n:8},
+                        {label:"AMRAP",w:45,r:15,n:4},
+                        {label:"Classic",w:45,r:30,n:4},
+                        {label:"Cardio",w:60,r:30,n:6},
+                      ].map(p => (
+                        <button key={p.label} className="timer-preset-btn" onClick={() => { setIvWork(p.w); setIvRest(p.r); setIvRounds(p.n); setIvRemaining(p.w); setIvRound(1); setIvPhaseT("work"); }}>
+                          {p.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div className="timer-actions">
+                  <button className="timer-btn secondary" onClick={ivRunning ? ivPause : ivStart}>
+                    {ivRunning ? "⏸ PAUSE" : ivRound > 1 ? "▶ RESUME" : "▶ START"}
+                  </button>
+                  {ivRunning && <button className="timer-btn ghost" onClick={ivSkip}>SKIP ⏭</button>}
+                  {!ivRunning && ivRound > 1 && <button className="timer-btn ghost" onClick={ivReset}>RESET</button>}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
@@ -832,15 +1549,18 @@ export default function App() {
 }
 
 // ─── STRETCH ROW ──────────────────────────────────────────────────────────────
-function StretchRow({ s, showHold }) {
+function StretchRow({ s, showHold, onPlayGif }) {
   return(
-    <div className="stretch-row" style={{padding:"0.5rem 0.6rem",background:"#050505",border:"1px solid #111",borderRadius:"6px",marginBottom:"0.4rem",transition:"background 0.1s"}}>
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:"0.2rem"}}>
-        <span style={{fontFamily:"DM Sans",fontSize:"0.8rem",color:"#aaa"}}>{s.name}</span>
-        <span style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#27AE6080"}}>{showHold&&s.hold?s.hold:s.time||""}</span>
+    <div className="stretch-row">
+      <div className="stretch-row-header">
+        <span className="stretch-row-name">
+          {s.name}
+          {onPlayGif && <button className="gif-btn" onClick={onPlayGif} style={{marginLeft:"0.4rem"}}>📺</button>}
+        </span>
+        <span className="stretch-row-time">{showHold&&s.hold?s.hold:s.time||""}</span>
       </div>
-      <div style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#444",marginBottom:"0.15rem"}}>{s.target}</div>
-      <div style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#666",fontStyle:"italic"}}>{s.how}</div>
+      <div className="stretch-row-target">{s.target}</div>
+      <div className="stretch-row-how">{s.how}</div>
     </div>
   );
 }
@@ -853,14 +1573,23 @@ function PeakLogArea({ exercise, phase, onLog, todaySets, onDelete, logs, prs })
   function submit(){ if(!weight) return; onLog(exercise,weight,reps||0,note); setWeight(""); setReps(""); setNote(""); }
   return(
     <div>
-      {pr&&<div style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#a08a20",marginBottom:"0.5rem"}}>🏆 Current PR: {pr} lbs {todayMax>=pr&&todayMax>0?"— MATCHED! Go heavier!":""}</div>}
-      {todaySets.length>0&&(<div style={{marginBottom:"0.6rem"}}>{todaySets.map((s,i)=>(<div key={i} className="ex-row" style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0.3rem 0",borderBottom:i<todaySets.length-1?"1px solid #000":"none"}}><span style={{fontFamily:"DM Mono",fontSize:"0.65rem",color:"#b8a060"}}><span style={{color:"#555"}}>#{i+1}</span> {s.weight}lb × {s.reps}{s.note&&<span style={{color:"#4a3a20"}}> · {s.note}</span>}</span><button className="del-btn" onClick={()=>onDelete(logKey,i)} style={{opacity:0,background:"none",border:"none",color:"#703030",fontFamily:"DM Mono",fontSize:"0.6rem",padding:"0 0.2rem",transition:"opacity 0.15s"}}>✕</button></div>))}</div>)}
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"0.4rem",marginBottom:"0.4rem"}}>
-        <input type="number" placeholder="Weight (lbs)" value={weight} onChange={e=>setWeight(e.target.value)} style={{padding:"0.6rem 0.8rem",background:"#000",border:"1px solid #222",borderRadius:"4px",color:"#d4b840",fontFamily:"DM Mono",fontSize:"0.75rem"}}/>
-        <input type="number" placeholder="×1–3" value={reps} onChange={e=>setReps(e.target.value)} style={{padding:"0.6rem 0.8rem",background:"#000",border:"1px solid #222",borderRadius:"4px",color:"#d4b840",fontFamily:"DM Mono",fontSize:"0.75rem"}}/>
+      {pr&&<div className="pr-indicator">🏆 Current PR: {pr} lbs {todayMax>=pr&&todayMax>0?"— MATCHED! Go heavier!":""}</div>}
+      {todaySets.length>0&&(
+        <div className="logged-sets">
+          {todaySets.map((s,i)=>(
+            <div key={i} className="logged-set-row">
+              <span className="logged-set-text" style={{color:"#b8a060"}}><span className="logged-set-num">#{i+1}</span> {s.weight}lb × {s.reps}{s.note&&<span style={{color:"#4a3a20"}}> · {s.note}</span>}</span>
+              <button className="del-btn" style={{opacity:0}} onClick={()=>onDelete(logKey,i)}>✕</button>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="log-input-grid">
+        <input className="log-input" type="number" placeholder="Weight (lbs)" value={weight} onChange={e=>setWeight(e.target.value)} style={{color:"#d4b840"}}/>
+        <input className="log-input" type="number" placeholder="×1–3" value={reps} onChange={e=>setReps(e.target.value)} style={{color:"#d4b840"}}/>
       </div>
-      <input type="text" placeholder="Note (optional)" value={note} onChange={e=>setNote(e.target.value)} style={{width:"100%",padding:"0.6rem 0.8rem",background:"#000",border:"1px solid #222",borderRadius:"4px",color:"#8a7a30",fontFamily:"DM Mono",fontSize:"0.65rem",marginBottom:"0.5rem"}}/>
-      <button onClick={submit} style={{width:"100%",padding:"0.8rem",background:weight?"rgba(241,196,15,0.1)":"#050505",border:`1px solid ${weight?"rgba(241,196,15,0.3)":"#111"}`,borderRadius:"4px",color:weight?"#F1C40F":"#333",fontFamily:"DM Mono",fontSize:"0.65rem",letterSpacing:"0.14em",transition:"all 0.15s"}}>🏆 LOG PR ATTEMPT</button>
+      <input className="log-note-input" type="text" placeholder="Note (optional)" value={note} onChange={e=>setNote(e.target.value)} style={{color:"#8a7a30"}}/>
+      <button className={`log-submit-btn ${weight?"ready":""}`} onClick={submit} style={weight?{background:"rgba(241,196,15,0.1)",borderColor:"rgba(241,196,15,0.3)",color:"#F1C40F"}:{}}>🏆 LOG PR ATTEMPT</button>
     </div>
   );
 }
@@ -872,43 +1601,174 @@ function ExCard({ ex, phase, isOpen, onToggle, onLog, onDelete, todaySets, logs,
   const logKey=`${today}__${displayName}`; const lastKey=Object.keys(logs).filter(k=>k.endsWith(`__${displayName}`)&&!k.startsWith(today)).sort().reverse()[0];
   const lastSets=lastKey?logs[lastKey]:null; const pr=prs[displayName];
   const todayMax=todaySets.length?Math.max(...todaySets.map(s=>s.weight)):0; const PC=phase.color;
-  function submit(){ if(!weight) return; onLog(weight,reps||0,note); setWeight(""); setReps(""); setNote(""); }
+
+  // ── Feature 1: seed weight/reps from last session when card opens ──────────
+  const prevBest = lastSets ? lastSets.reduce((best,s) => s.weight > best.weight ? s : best, lastSets[0]) : null;
+  useEffect(() => {
+    if (isOpen && prevBest && !weight) {
+      setWeight(String(prevBest.weight));
+      setReps(String(prevBest.reps));
+    }
+    if (!isOpen) { setWeight(""); setReps(""); setNote(""); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
+  // ── Feature 2: target sets & completion ──────────────────────────────────
+  const targetSets = ex.sets || 3;
+  const isDone = todaySets.length >= targetSets;
+
+  function submit() {
+    if (!weight) return;
+    const newCount = todaySets.length + 1;
+    onLog(weight, reps||0, note);
+    setNote("");
+    // Suggest a nudge for next set (keep weight, clear reps for quick re-entry)
+    // If this was the last set, auto-collapse
+    if (newCount >= targetSets) {
+      setTimeout(() => onToggle && onToggle(), 600);
+    }
+  }
+
   return(
-    <div style={{background:"#050505",borderRadius:"6px",border:`1px solid ${isOpen?PC+"30":"#111"}`,overflow:"hidden"}}>
-      <div onClick={onToggle} style={{width:"100%",display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0.8rem",background:"transparent",cursor:"pointer",textAlign:"left"}}>
-        <div style={{display:"flex",alignItems:"center",gap:"0.5rem",flexWrap:"wrap"}}>
-          {ex.phaseSwap&&<span style={{fontFamily:"DM Mono",fontSize:"0.5rem",background:"rgba(231,76,60,0.1)",color:"#E74C3C",border:"1px solid rgba(231,76,60,0.2)",borderRadius:"4px",padding:"0.1rem 0.4rem"}}>SWAP</span>}
-          <span style={{fontFamily:"DM Sans",fontSize:"0.9rem",color:todaySets.length?"#ccc":"#aaa",fontWeight:600}}>{displayName}</span>
-          {onPlayGif&&<button onClick={e=>{e.preventDefault(); e.stopPropagation(); onPlayGif();}} style={{background:"transparent",border:"none",padding:"0.5rem",margin:"-0.5rem",fontSize:"1.3rem",cursor:"pointer",position:"relative",zIndex:2}}>📺</button>}
-          {ex.phaseSwap&&<span style={{fontFamily:"DM Mono",fontSize:"0.5rem",color:"#444"}}>← {ex.name}</span>}
-          {!ex.phaseSwap&&ex.ref&&ex.ref!=="—"&&<span style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#444"}}>ref:{ex.ref}</span>}
-          {todaySets.length>0&&<span style={{fontFamily:"DM Mono",fontSize:"0.55rem",background:`${PC}15`,color:PC,border:`1px solid ${PC}30`,borderRadius:"4px",padding:"0.1rem 0.4rem"}}>{todaySets.length}s</span>}
+    <div className={`ex-card ${isOpen?"open":""} ${isDone?"done":""}`}>
+      <div className="ex-card-header" onClick={onToggle}>
+        <div className="ex-card-info">
+          {ex.phaseSwap&&<span className="swap-badge">SWAP</span>}
+          <span className={`ex-card-name ${todaySets.length?"logged":""} ${isDone?"name-done":""}`}>{displayName}</span>
+          {onPlayGif&&<button className="gif-btn" onClick={e=>{e.preventDefault(); e.stopPropagation(); onPlayGif();}}>📺</button>}
+          {ex.phaseSwap&&<span className="ref-text">← {ex.name}</span>}
+          {!ex.phaseSwap&&ex.ref&&ex.ref!=="—"&&<span className="ref-text">ref:{ex.ref}</span>}
+          {ex.custom&&<span className="custom-badge">+</span>}
           {pr&&todayMax>=pr&&todayMax>0&&<span style={{fontSize:"0.75rem"}}>🏆</span>}
-          {ex.custom&&<span style={{fontFamily:"DM Mono",fontSize:"0.5rem",color:"#5a4a80",border:"1px solid #2a2040",borderRadius:"4px",padding:"0.05rem 0.3rem"}}>+</span>}
         </div>
-        <div style={{display:"flex",alignItems:"center",gap:"0.4rem"}}>
-          {onRemoveCustom&&<span onClick={e=>{e.stopPropagation();onRemoveCustom();}} style={{color:"#502020",fontFamily:"DM Mono",fontSize:"0.65rem",padding:"0 0.3rem"}}>✕</span>}
-          <span style={{color:`${PC}40`,fontSize:"0.65rem",transform:isOpen?"rotate(180deg)":"none",transition:"transform 0.2s"}}>▾</span>
+        <div className="ex-card-right">
+          {/* Set progress dots */}
+          <div className="set-dots" title={`${todaySets.length}/${targetSets} sets`}>
+            {Array.from({length:targetSets}).map((_,i) => (
+              <span key={i} className={`set-dot ${i < todaySets.length ? "filled" : ""} ${isDone ? "done" : ""}`}/>
+            ))}
+          </div>
+          {isDone && <span className="done-badge">✓ DONE</span>}
+          {onRemoveCustom&&<span className="remove-btn" onClick={e=>{e.stopPropagation();onRemoveCustom();}}>✕</span>}
+          <span className={`chevron ${isOpen?"open":""}`}>▾</span>
         </div>
       </div>
-      {!isOpen&&todaySets.length>0&&(<div style={{padding:"0 0.8rem 0.6rem",display:"flex",gap:"0.3rem",flexWrap:"wrap"}}>{todaySets.map((s,i)=><span key={i} style={{fontFamily:"DM Mono",fontSize:"0.6rem",color:"#888",background:"#000",border:"1px solid #111",borderRadius:"4px",padding:"0.15rem 0.4rem"}}>{s.weight}×{s.reps}</span>)}</div>)}
-      {isOpen&&(
-        <div style={{borderTop:`1px solid ${PC}15`,padding:"0.8rem"}}>
-          <div style={{marginBottom:"0.6rem",padding:"0.4rem 0.6rem",background:`${PC}08`,borderRadius:"4px",border:`1px solid ${PC}20`}}>
-            <div style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:`${PC}70`,letterSpacing:"0.12em",marginBottom:"0.15rem"}}>{phase.short} · {phase.repRange} reps · rest {phase.restSecs}s</div>
-            {ex.phaseSwap&&<div style={{fontFamily:"DM Sans",fontSize:"0.7rem",color:`${PC}70`,fontStyle:"italic"}}>{ex.phaseSwap.cue}</div>}
-          </div>
-          {lastSets&&(<div style={{marginBottom:"0.6rem",padding:"0.4rem 0.6rem",background:"#000",borderRadius:"4px",border:"1px solid #111"}}><div style={{fontFamily:"DM Mono",fontSize:"0.5rem",color:"#444",letterSpacing:"0.15em",marginBottom:"0.2rem"}}>LAST SESSION</div><div style={{display:"flex",gap:"0.4rem",flexWrap:"wrap"}}>{lastSets.map((s,i)=><span key={i} style={{fontFamily:"DM Mono",fontSize:"0.65rem",color:"#888"}}>{s.weight}×{s.reps}</span>)}</div></div>)}
-          {pr&&<div style={{fontFamily:"DM Mono",fontSize:"0.55rem",color:"#27AE60",marginBottom:"0.4rem"}}>🏆 PR: {pr} lbs</div>}
-          {todaySets.length>0&&(<div style={{marginBottom:"0.6rem"}}>{todaySets.map((s,i)=>(<div key={i} className="ex-row" style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0.3rem 0",borderBottom:i<todaySets.length-1?"1px solid #000":"none"}}><span style={{fontFamily:"DM Mono",fontSize:"0.65rem",color:"#aaa"}}><span style={{color:"#444"}}>#{i+1}</span> {s.weight}lb × {s.reps}{s.note&&<span style={{color:"#555"}}> · {s.note}</span>}</span><button className="del-btn" onClick={()=>onDelete(logKey,i)} style={{opacity:0,background:"none",border:"none",color:"#703030",fontFamily:"DM Mono",fontSize:"0.6rem",padding:"0 0.2rem",transition:"opacity 0.15s"}}>✕</button></div>))}</div>)}
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"0.4rem",marginBottom:"0.4rem"}}>
-            <input type="number" placeholder={`Weight (lbs)`} value={weight} onChange={e=>setWeight(e.target.value)} style={{padding:"0.6rem 0.8rem",background:"#000",border:"1px solid #111",borderRadius:"4px",color:"#aaa",fontFamily:"DM Mono",fontSize:"0.75rem"}}/>
-            <input type="number" placeholder={phase.repsHint} value={reps} onChange={e=>setReps(e.target.value)} style={{padding:"0.6rem 0.8rem",background:"#000",border:"1px solid #111",borderRadius:"4px",color:"#aaa",fontFamily:"DM Mono",fontSize:"0.75rem"}}/>
-          </div>
-          <input type="text" placeholder="Note (optional)" value={note} onChange={e=>setNote(e.target.value)} style={{width:"100%",padding:"0.6rem 0.8rem",background:"#000",border:"1px solid #111",borderRadius:"4px",color:"#888",fontFamily:"DM Mono",fontSize:"0.65rem",marginBottom:"0.6rem"}}/>
-          <button onClick={submit} style={{width:"100%",padding:"0.8rem",background:weight?`${PC}15`:"#000",border:`1px solid ${weight?PC+"30":"#111"}`,borderRadius:"4px",color:weight?PC:"#333",fontFamily:"DM Mono",fontSize:"0.65rem",letterSpacing:"0.14em",transition:"all 0.15s"}}>+ LOG SET</button>
+      {!isOpen&&todaySets.length>0&&(
+        <div className="collapsed-sets">
+          {todaySets.map((s,i)=><span key={i} className="collapsed-set-chip">{s.weight}×{s.reps}</span>)}
         </div>
       )}
+      {isOpen&&(
+        <div className="ex-card-body">
+          <div className="phase-info-box" style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <div className="phase-info-text">{phase.short} · {phase.repRange} reps · rest {phase.restSecs}s</div>
+            <div className="sets-progress-label">{todaySets.length}<span style={{color:"var(--text-muted)"}}> / {targetSets}</span></div>
+            {ex.phaseSwap&&<div className="phase-swap-cue">{ex.phaseSwap.cue}</div>}
+          </div>
+
+          {/* Feature 1: Last session with quick-fill chip */}
+          {lastSets&&(
+            <div className="last-session-box">
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"0.2rem"}}>
+                <div className="last-session-label">LAST SESSION</div>
+                {prevBest&&(
+                  <button className="quick-fill-btn" onClick={()=>{ setWeight(String(prevBest.weight)); setReps(String(prevBest.reps)); }} title="Fill with last session's best">
+                    ↩ {prevBest.weight}×{prevBest.reps}
+                  </button>
+                )}
+              </div>
+              <div className="last-session-sets">{lastSets.map((s,i)=><span key={i} className="last-session-set">{s.weight}×{s.reps}</span>)}</div>
+            </div>
+          )}
+
+          {pr&&<div className="pr-indicator">🏆 PR: {pr} lbs</div>}
+          {todaySets.length>0&&(
+            <div className="logged-sets">
+              {todaySets.map((s,i)=>(
+                <div key={i} className="logged-set-row">
+                  <span className="logged-set-text"><span className="logged-set-num">#{i+1}</span> {s.weight}lb × {s.reps}{s.note&&<span className="logged-set-note"> · {s.note}</span>}</span>
+                  <button className="del-btn" onClick={()=>onDelete(logKey,i)}>✕</button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Feature 1: weight input + ±2.5 nudge buttons */}
+          <div className="weight-input-row">
+            <button className="nudge-btn" onClick={()=>setWeight(w=>w?String(Math.max(0,parseFloat(w)-2.5)):"0")} tabIndex={-1}>−2.5</button>
+            <input className="log-input" type="number" placeholder="Weight (lbs)" value={weight} onChange={e=>setWeight(e.target.value)}/>
+            <button className="nudge-btn nudge-plus" onClick={()=>setWeight(w=>w?String(parseFloat(w)+2.5):"2.5")} tabIndex={-1}>+2.5</button>
+          </div>
+          <div className="log-input-grid" style={{marginBottom:"0.45rem"}}>
+            <input className="log-input" type="number" placeholder={phase.repsHint} value={reps} onChange={e=>setReps(e.target.value)}/>
+            <input className="log-note-input" style={{margin:0}} type="text" placeholder="Note" value={note} onChange={e=>setNote(e.target.value)}/>
+          </div>
+          <button className={`log-submit-btn ${weight?"ready":""} ${isDone?"done-submit":""}`} onClick={submit}>
+            {isDone ? "+ LOG BONUS SET" : `+ LOG SET ${todaySets.length+1} / ${targetSets}`}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── SESSION SUMMARY ──────────────────────────────────────────────────────────
+function SessionSummary({ data, onClose }) {
+  const { volume, exercises, prsHit, phaseCue, phaseColor, phaseShort, phaseIcon } = data;
+  return (
+    <div className="summary-overlay" onClick={onClose}>
+      <div className="summary-card" onClick={e=>e.stopPropagation()}>
+        <div className="summary-glow" style={{background:phaseColor}}/>
+        <div className="summary-phase-badge" style={{color:phaseColor,borderColor:`${phaseColor}40`,background:`${phaseColor}12`}}>
+          {phaseIcon} {phaseShort}
+        </div>
+        <div className="summary-title">SESSION COMPLETE</div>
+        <div className="summary-volume">
+          {volume.toLocaleString()}
+          <span className="summary-volume-unit"> lbs</span>
+        </div>
+        <div className="summary-stats-row">
+          <div className="summary-stat">
+            <div className="summary-stat-val" style={{color:phaseColor}}>{exercises.done}</div>
+            <div className="summary-stat-lbl">DONE</div>
+          </div>
+          <div className="summary-stat">
+            <div className="summary-stat-val">{exercises.total}</div>
+            <div className="summary-stat-lbl">TOTAL</div>
+          </div>
+          {prsHit.length>0&&(
+            <div className="summary-stat">
+              <div className="summary-stat-val" style={{color:phaseColor}}>🏆 {prsHit.length}</div>
+              <div className="summary-stat-lbl">NEW PRS</div>
+            </div>
+          )}
+          {exercises.skipped.length>0&&(
+            <div className="summary-stat">
+              <div className="summary-stat-val" style={{color:"#887744"}}>{exercises.skipped.length}</div>
+              <div className="summary-stat-lbl">SKIPPED</div>
+            </div>
+          )}
+        </div>
+        {prsHit.length>0&&(
+          <div className="summary-pr-list">
+            {prsHit.map(p=>(
+              <div key={p.name} className="summary-pr-row">
+                <span>{p.name}</span>
+                <span style={{color:phaseColor,fontWeight:600}}>{p.weight} lb</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {exercises.skipped.length>0&&(
+          <div className="summary-skipped">
+            Skipped: {exercises.skipped.join(", ")}
+          </div>
+        )}
+        <div className="summary-cue">"{phaseCue}"</div>
+        <button className="summary-close-btn" style={{borderColor:`${phaseColor}40`,color:phaseColor}} onClick={onClose}>
+          DONE ✓
+        </button>
+      </div>
     </div>
   );
 }

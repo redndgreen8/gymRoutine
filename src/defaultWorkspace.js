@@ -1,12 +1,12 @@
 // ─── PERIODIZATION ────────────────────────────────────────────────────────────
-export const ANCHOR_WEEK = 21;
+// Phase library — all available regimes. cycleWeeks kept for history-badge legacy fallback only.
 export const PHASES = [
-  { id:"hyp", weeks:"1–2", cycleWeeks:[0,1], name:"HYPERTROPHY", short:"HYP", color:"#27AE60", repRange:"8–10", sets:"3–4", rest:"2 min", restSecs:120, intensity:"~70% 1RM", repsHint:"×10", cue:"Controlled tempo. Feel the muscle. 2s down, 1s squeeze.", description:"Volume week. Chase the pump. Add reps before adding weight.", icon:"📈" },
-  { id:"str", weeks:"3–4", cycleWeeks:[2,3], name:"STRENGTH", short:"STR", color:"#E67E22", repRange:"3–5", sets:"4–5", rest:"3–4 min", restSecs:240, intensity:"85–92% 1RM", repsHint:"×4", cue:"Brace hard. Drive through the floor. Every rep max intent.", description:"Heavy compounds only. Machines and isolation drop out.", icon:"💪" },
-  { id:"pwr", weeks:"5", cycleWeeks:[4], name:"POWER", short:"PWR", color:"#E74C3C", repRange:"2–4", sets:"4–6", rest:"3–4 min", restSecs:210, intensity:"70–75% explosive", repsHint:"×3", cue:"FAST off the floor. Triple extension. Bar speed is the metric.", description:"Barbell complexes only. No machines. No isolation. Speed is the load.", icon:"⚡" },
-  { id:"hit", weeks:"6", cycleWeeks:[5], name:"HIIT / DELOAD", short:"HIT", color:"#8E44AD", repRange:"15–20", sets:"2–3 circuits", rest:"30–45s", restSecs:40, intensity:"50–55% 1RM", repsHint:"×15", cue:"Keep moving. Minimal rest. Flush the muscles. Recover.", description:"Circuits, conditioning. Drop volume 40%. Joint work becomes the main focus.", icon:"🔥" },
-  { id:"rst", weeks:"7", cycleWeeks:[6], name:"FULL REST", short:"REST", color:"#2C3E50", repRange:"—", sets:"—", rest:"—", restSecs:0, intensity:"Zero training", repsHint:"—", cue:"Let the body supercompensate. Sleep 8–9 hours. Daily walks and easy swimming only.", description:"No lifting. Prehab replaces all training. Aggressive recovery. Trust the process.", icon:"🧘" },
-  { id:"peak", weeks:"8", cycleWeeks:[7], name:"PEAK / TEST", short:"PEAK", color:"#F1C40F", repRange:"1–3RM", sets:"3 sessions", rest:"5–6 min", restSecs:360, intensity:"Near-max — PR attempts", repsHint:"×1–3", cue:"Fresh body from full rest. Hit heavy singles. These numbers reset your next cycle.", description:"3 sessions only (Mon/Wed/Fri). One primary lift per session. PR attempts.", icon:"🏆" },
+  { id:"hyp",  weeks:"HYP",  cycleWeeks:[0,1], name:"HYPERTROPHY",   short:"HYP",  color:"#27AE60", repRange:"8–10",  sets:"3–4",       rest:"2 min",   restSecs:120, intensity:"~70% 1RM",           repsHint:"×10",  cue:"Controlled tempo. Feel the muscle. 2s down, 1s squeeze.",              description:"Volume week. Chase the pump. Add reps before adding weight.", icon:"📈" },
+  { id:"str",  weeks:"STR",  cycleWeeks:[2,3], name:"STRENGTH",       short:"STR",  color:"#E67E22", repRange:"3–5",   sets:"4–5",       rest:"3–4 min", restSecs:240, intensity:"85–92% 1RM",         repsHint:"×4",   cue:"Brace hard. Drive through the floor. Every rep max intent.",           description:"Heavy compounds only. Machines and isolation drop out.", icon:"💪" },
+  { id:"pwr",  weeks:"PWR",  cycleWeeks:[4],   name:"POWER",          short:"PWR",  color:"#E74C3C", repRange:"2–4",   sets:"4–6",       rest:"3–4 min", restSecs:210, intensity:"70–75% explosive",   repsHint:"×3",   cue:"FAST off the floor. Triple extension. Bar speed is the metric.",       description:"Barbell complexes only. No machines. No isolation. Speed is the load.", icon:"⚡" },
+  { id:"hit",  weeks:"HIT",  cycleWeeks:[5],   name:"HIIT / DELOAD",  short:"HIT",  color:"#8E44AD", repRange:"15–20", sets:"2–3 circuits", rest:"30–45s", restSecs:40, intensity:"50–55% 1RM",       repsHint:"×15",  cue:"Keep moving. Minimal rest. Flush the muscles. Recover.",              description:"Circuits, conditioning. Drop volume 40%. Joint work becomes the main focus.", icon:"🔥" },
+  { id:"rst",  weeks:"REST", cycleWeeks:[6],   name:"FULL REST",      short:"REST", color:"#2C3E50", repRange:"—",     sets:"—",         rest:"—",       restSecs:0,   intensity:"Light work only",     repsHint:"—",    cue:"Let the body supercompensate. Sleep 8–9 hours. Daily walks and easy swimming only.", description:"Prehab replaces heavy lifting. Log light work and cardio only.", icon:"🧘" },
+  { id:"peak", weeks:"PEAK", cycleWeeks:[7],   name:"PEAK / TEST",    short:"PEAK", color:"#F1C40F", repRange:"1–3RM", sets:"3 sessions",rest:"5–6 min", restSecs:360, intensity:"Near-max — PR attempts", repsHint:"×1–3",cue:"Fresh body from full rest. Hit heavy singles. These numbers reset your next cycle.", description:"3 sessions only (Mon/Wed/Fri). One primary lift per session. PR attempts.", icon:"🏆" },
 ];
 
 export const PEAK_SESSIONS = {
@@ -359,11 +359,54 @@ export const DEFAULT_DAYS = [
   },
 ];
 
+export const DEFAULT_DAYS_3DAY = [
+  { id:"mon", name:"MON", label:"Push", type:"intense", muscles:["chest","shoulders","triceps"],
+    exercises:[
+      {name:"Bench Press",       ref:"105/125lbs", sets:4},
+      {name:"Incline Bench Press",ref:"65/30db",   sets:3},
+      {name:"Shoulder Press",    ref:"55/20db",    sets:3},
+      {name:"Triceps Pushdown",  ref:"27.5–42.5",  sets:3},
+      {name:"Dip Machine",       ref:"45lbs",      sets:3},
+      {name:"Flyes Machine",     ref:"70/20db",    sets:3},
+    ]
+  },
+  { id:"wed", name:"WED", label:"Pull", type:"intense", muscles:["back","biceps","rear delts"],
+    exercises:[
+      {name:"Deadlift",       ref:"185lbs",    sets:3},
+      {name:"Lat Pulldown",   ref:"70/85/100", sets:3},
+      {name:"Barbell Row",    ref:"35/42.5",   sets:3},
+      {name:"High Row Machine",ref:"70/85",    sets:3},
+      {name:"Front Pull Down",ref:"60lbs",     sets:3},
+      {name:"EZ Bar Curl",    ref:"40/50/60",  sets:3},
+      {name:"Hammer Curl",    ref:"22/25",     sets:2},
+      {name:"Shrug Machine",  ref:"—",         sets:3},
+    ]
+  },
+  { id:"fri", name:"FRI", label:"Legs", type:"intense", muscles:["quads","hamstrings","glutes","calves"],
+    exercises:[
+      {name:"Squat",             ref:"135/145", sets:4},
+      {name:"Romanian Deadlift", ref:"135/145", sets:3},
+      {name:"Hack Squat",        ref:"50/70",   sets:3},
+      {name:"Leg Extension",     ref:"50lbs",   sets:3},
+      {name:"Leg Curl",          ref:"80lbs",   sets:3},
+      {name:"Hip Adductor",      ref:"150",     sets:2},
+      {name:"Hip Abductor",      ref:"160",     sets:2},
+      {name:"Calf Raise",        ref:"50/55",   sets:4},
+    ]
+  },
+];
+
 export const DEFAULT_WORKSPACE = {
-  id: "8_week_mesocycle",
-  name: "8-Week Periodization (Current)",
-  description: "Hypertrophy to Peak program",
+  id: "default_ppl",
+  name: "Push / Pull / Legs",
+  description: "PPL split — manual phase control each week",
+  days5: DEFAULT_DAYS,
+  days3: DEFAULT_DAYS_3DAY,
+  // legacy field kept so old stored workspaces don't break
   days: DEFAULT_DAYS,
   phases: PHASES,
-  anchorWeek: ANCHOR_WEEK
+  splitType:      "5day",
+  currentPhaseId: "hyp",
+  // phaseWeek: 0 means "never set" — forces the phase selector on first open
+  phaseWeek:      0,
 };
